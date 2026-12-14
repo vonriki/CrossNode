@@ -135,6 +135,7 @@ import { AntigravityAccount } from '../ui-antigravity-account.tsx';
 import { MinimaxAccount } from '../ui-minimax-account.tsx';
 import { ZcodeAccountStrip } from '../ui-zcode-account.tsx';
 import { GrokAccount } from '../ui-grok-account.tsx';
+import { HermesAccount } from '../ui-hermes-account.tsx';
 import { AntigravityReloginBanner } from '../ui-antigravity-relogin.tsx';
 import { modelCatalogLookupProfile } from '../lib-model-catalog-profile.ts';
 import { goalReplyOutput, goalReplyText } from '../lib-goal-presentation.ts';
@@ -183,6 +184,7 @@ const DeepseekWhale = lazyOptional(async () => ({ default: (await import('../ui-
 const AntigravityCat = lazyOptional(async () => ({ default: (await import('../ui-antigravity-cat.tsx')).AntigravityCat }));
 const MinimaxWaveMascot = lazyOptional(async () => ({ default: (await import('../ui-minimax-wave.tsx')).MinimaxWaveMascot }));
 const GrokMascot = lazyOptional(async () => ({ default: (await import('../ui-grok-mascot.tsx')).GrokMascot }));
+const HermesMascot = lazyOptional(async () => ({ default: (await import('../ui-hermes-mascot.tsx')).HermesMascot }));
 // Multi-agent call UI loads on demand so 1-on-1 chats open faster.
 const ConfigProfileEditor = lazyView(
   async () => ({ default: (await import('../form-profile.tsx')).ProfileEditor }),
@@ -3307,7 +3309,7 @@ export function ConversationDetail({
   for (const item of visibleTurns) {
     const provider = turnProvider(item);
     if (
-      (provider === 'antigravity' || provider === 'grok') &&
+      (provider === 'antigravity' || provider === 'grok' || provider === 'hermes') &&
       item.session?.native_session_id &&
       item.session.result?.model_started !== false
     ) {
@@ -3316,7 +3318,7 @@ export function ConversationDetail({
   }
   const headOnlyBranchBlocked = (turn: ConversationTurn) => {
     const provider = turnProvider(turn);
-    if (provider !== 'antigravity' && provider !== 'grok') return false;
+    if (provider !== 'antigravity' && provider !== 'grok' && provider !== 'hermes') return false;
     const nativeId = turn.session?.native_session_id;
     if (!nativeId) return true;
     return latestHeadOnlyTurnIdByNativeSession.get(`${provider}:${nativeId}`) !== turn.id;
@@ -3334,19 +3336,29 @@ export function ConversationDetail({
                 'Grok 仅支持从当前原生会话的最新一轮之后分支。',
                 'Grok only supports branching after the latest turn of the current native session.',
               )
-            : tr(
-                'Antigravity 仅支持从当前原生会话的最新一轮之后分支（需 agy ≥ 1.5.23）。',
-                'Antigravity only supports branching after the latest turn of the current native session (requires agy ≥ 1.5.23).',
-              )
+            : provider === 'hermes'
+              ? tr(
+                  'Hermes Agent 仅支持从当前原生会话的最新一轮之后分支。',
+                  'Hermes Agent only supports branching after the latest turn of the current native session.',
+                )
+              : tr(
+                  'Antigravity 仅支持从当前原生会话的最新一轮之后分支（需 agy ≥ 1.5.23）。',
+                  'Antigravity only supports branching after the latest turn of the current native session (requires agy ≥ 1.5.23).',
+                )
           : provider === 'grok'
             ? tr(
                 '这一轮尚未生成可分支的 Grok 原生上下文。',
                 'This turn does not have a branchable Grok native context yet.',
               )
-            : tr(
-                '这一轮尚未生成可分支的 Antigravity 原生上下文。',
-                'This turn does not have a branchable Antigravity native context yet.',
-              )
+            : provider === 'hermes'
+              ? tr(
+                  '这一轮尚未生成可分支的 Hermes 原生上下文。',
+                  'This turn does not have a branchable Hermes native context yet.',
+                )
+              : tr(
+                  '这一轮尚未生成可分支的 Antigravity 原生上下文。',
+                  'This turn does not have a branchable Antigravity native context yet.',
+                )
         : (editBlockReason ??
           (turn.status === 'unknown'
             ? tr('请先核对这次执行结果。', 'Reconcile this execution first.')
@@ -3888,7 +3900,9 @@ export function ConversationDetail({
                     ? <ZcodeAccountStrip key={`${c.agent_profile_id}:${c.agent_profile.revision}`} profileId={c.agent_profile_id} nodeId={c.agent_profile.node_id} turn={latestTurn && `${latestTurn.id}:${latestTurn.status}`} />
                     : c.agent_profile.provider === 'grok'
                       ? <GrokAccount key={`${c.agent_profile_id}:${c.agent_profile.revision}`} profileId={c.agent_profile_id} nodeId={c.agent_profile.node_id} projectId={c.project_id} turn={latestTurn && `${latestTurn.id}:${latestTurn.status}`} />
-                      : undefined
+                      : c.agent_profile.provider === 'hermes'
+                        ? <HermesAccount key={`${c.agent_profile_id}:${c.agent_profile.revision}`} profileId={c.agent_profile_id} nodeId={c.agent_profile.node_id} />
+                        : undefined
             : undefined)}
           provider={currentTurn?.session?.provider ?? c.agent_profile?.provider}
           name={agentName}
@@ -5182,7 +5196,9 @@ export function ConversationDetail({
                                 ? <MinimaxWaveMascot />
                                 : c.agent_profile?.provider === 'grok'
                                   ? <GrokMascot />
-                                  : null
+                                  : c.agent_profile?.provider === 'hermes'
+                                    ? <HermesMascot />
+                                    : null
                   }
                 attachmentLimits={attachmentLimitsForProvider(
                   c.agent_profile?.provider,

@@ -18,7 +18,7 @@ function eligible(c: Conversation) {
     const controls = c.settings.native_controls;
     return !c.turn_count && !c.last_session_id && controls?.provider === 'claude' && controls.permission_mode !== 'crossnode_read_only';
   }
-  return provider === 'codex' || provider === 'antigravity' || provider === 'grok' || provider === 'minimax' || provider === 'zcode';
+  return provider === 'codex' || provider === 'antigravity' || provider === 'grok' || provider === 'hermes' || provider === 'minimax' || provider === 'zcode';
 }
 
 /** A hint belongs to one focused, idle selection. Only the Host knows whether the spare still exists. */

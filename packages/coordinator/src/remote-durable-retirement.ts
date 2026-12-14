@@ -64,7 +64,7 @@ try{
    if(terminal.frame.status==='cancelled'){
     const frame=terminal.frame,identity=value=>typeof value==='string'&&value.length>0&&value.length<=200;
     if(!identity(q.expected_native_session_id))deny('RUNTIME_IDLE_UNCONFIRMED');
-    if((q.provider==='claude'||q.provider==='antigravity'||q.provider==='minimax'||q.provider==='zcode'||q.provider==='grok')&&!frame.codex_interrupt_receipt){
+    if((q.provider==='claude'||q.provider==='antigravity'||q.provider==='minimax'||q.provider==='zcode'||q.provider==='grok'||q.provider==='hermes')&&!frame.codex_interrupt_receipt){
       const proof=frame.interrupt_receipt;
       if(!proof||!identity(proof.native_input_id)||!Array.isArray(proof.cancelled_message_ids)||
         proof.cancelled_message_ids.length>1000||!proof.cancelled_message_ids.every(identity))deny('RUNTIME_IDLE_UNCONFIRMED');

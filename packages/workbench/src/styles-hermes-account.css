@@ -1,0 +1,338 @@
+/* Hermes Agent — warm Hellenic gold & amber-bronze account card.
+   Slot geometry matches the shared 400 × 42 account cards: 30px token and badge, 16px + 14px text lines. */
+
+.hm-account {
+  --hm-card: #fffdf9;
+  --hm-ink: #1f170d;
+  --hm-ink-2: #5b4933;
+  --hm-ink-3: #8c775c;
+  --hm-gold: #d99b38;
+  --hm-gold-deep: #9b6516;
+  --hm-gold-soft: rgba(217, 155, 56, 0.14);
+  --hm-edge: rgba(155, 101, 22, 0.2);
+  --hm-token-bg: linear-gradient(145deg, #e7b451 0%, #c58724 100%);
+  --hm-token-ink: #1a1208;
+  --hm-warn: #c62828;
+  --hm-lift: 0 10px 22px -16px rgba(155, 101, 22, 0.42), 0 1px 2px rgba(31, 23, 13, 0.07);
+  --hm-sans: 'Inter', 'Geist', ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --hm-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--hm-sans);
+  color: var(--hm-ink);
+}
+
+:root[lang='zh-TW'] .hm-account,
+:root[data-locale='zh-TW'] .hm-account {
+  --hm-sans: 'Inter', 'Geist', ui-sans-serif, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'PingFang TC',
+    'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', sans-serif;
+}
+
+:root[data-theme='dark'] .hm-account {
+  --hm-card: #16120d;
+  --hm-ink: #f7f1e6;
+  --hm-ink-2: #d4c3aa;
+  --hm-ink-3: #9e8a70;
+  --hm-gold: #eab85c;
+  --hm-gold-deep: #d99b38;
+  --hm-gold-soft: rgba(217, 155, 56, 0.16);
+  --hm-edge: rgba(234, 184, 92, 0.22);
+  --hm-token-bg: linear-gradient(145deg, #f0c46c 0%, #c58724 100%);
+  --hm-token-ink: #171007;
+  --hm-warn: #ff6b6b;
+  --hm-lift: 0 12px 26px -16px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] .hm-account {
+    --hm-card: #16120d;
+    --hm-ink: #f7f1e6;
+    --hm-ink-2: #d4c3aa;
+    --hm-ink-3: #9e8a70;
+    --hm-gold: #eab85c;
+    --hm-gold-deep: #d99b38;
+    --hm-gold-soft: rgba(217, 155, 56, 0.16);
+    --hm-edge: rgba(234, 184, 92, 0.22);
+    --hm-token-bg: linear-gradient(145deg, #f0c46c 0%, #c58724 100%);
+    --hm-token-ink: #171007;
+    --hm-warn: #ff6b6b;
+    --hm-lift: 0 12px 26px -16px rgba(0, 0, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.hm-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-start: 16px;
+}
+
+.hm-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 400px;
+  min-width: 0;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 16px 0 5px;
+  border: 1px solid var(--hm-edge);
+  border-radius: 15px;
+  background: var(--hm-card);
+  box-shadow: var(--hm-lift);
+}
+
+.hm-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(64px 42px at 20px 50%, var(--hm-gold-soft), transparent 100%);
+  pointer-events: none;
+}
+
+.hm-card > * {
+  position: relative;
+}
+
+.hm-card[data-badge='true'] {
+  padding-inline-end: 5px;
+}
+
+.hm-token {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hm-token-bg);
+  color: var(--hm-token-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.3s ease, box-shadow 0.2s ease;
+}
+
+.hm-token > * {
+  grid-area: 1 / 1;
+}
+
+.hm-token-mark {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  transition: opacity 0.18s ease;
+}
+
+.hm-token-orbit {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 18 82;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hm-account[data-state='loading'] .hm-token-orbit,
+.hm-token[aria-busy='true'] .hm-token-orbit {
+  opacity: 0.9;
+  animation: hm-orbit 1.3s linear infinite;
+}
+
+.hm-token-refresh {
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.hm-token:not(:disabled):is(:hover, :focus-visible) .hm-token-mark {
+  opacity: 0;
+}
+
+.hm-token:not(:disabled):is(:hover, :focus-visible) .hm-token-refresh {
+  opacity: 1;
+}
+
+.hm-token:not(:disabled):active {
+  box-shadow: inset 0 0 0 2px var(--hm-gold-deep);
+}
+
+.hm-token:focus-visible {
+  outline: 2px solid var(--hm-gold);
+  outline-offset: 2px;
+}
+
+.hm-token:disabled {
+  cursor: progress;
+}
+
+.hm-account[data-state='grounded'] .hm-token {
+  opacity: 0.55;
+}
+
+.hm-account[data-state='grounded'] .hm-card {
+  box-shadow: 0 1px 2px rgba(31, 23, 13, 0.07);
+}
+
+.hm-account[data-state='grounded'] .hm-card::before {
+  opacity: 0;
+}
+
+.hm-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hm-headline {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 16px;
+}
+
+.hm-account[data-unauthenticated='true'] .hm-headline {
+  color: var(--hm-warn);
+}
+
+.hm-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 14px;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--hm-ink-3);
+}
+
+.hm-note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hm-glyph {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: var(--hm-ink-3);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hm-account[data-state='available'] .hm-glyph {
+  stroke: var(--hm-gold-deep);
+}
+
+.hm-account[data-unauthenticated='true'] .hm-glyph {
+  stroke: var(--hm-warn);
+}
+
+.hm-plate,
+.hm-signedout {
+  flex: none;
+  box-sizing: border-box;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.hm-plate {
+  display: flex;
+  align-items: center;
+  max-width: 128px;
+  padding: 0 10px;
+  border-color: var(--hm-edge);
+  background: var(--hm-gold-soft);
+}
+
+.hm-plan {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 14px;
+  font-size: 11.5px;
+  line-height: 14px;
+}
+
+.hm-plan-brand {
+  color: var(--hm-gold-deep);
+  font-weight: 600;
+}
+
+.hm-plan-tier {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--hm-ink);
+}
+
+.hm-account[data-state='stale'] .hm-plate {
+  opacity: 0.62;
+}
+
+.hm-signedout {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-color: color-mix(in srgb, var(--hm-warn) 38%, transparent);
+  background: color-mix(in srgb, var(--hm-warn) 8%, var(--hm-card));
+  color: var(--hm-warn);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@keyframes hm-orbit {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.hm-account[data-visible='false'] .hm-token-orbit {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .hm-token-orbit {
+    animation: none !important;
+  }
+}
+
+@container (max-width: 500px) {
+  .hm-account {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+    padding-block: 4px;
+  }
+
+  .hm-card {
+    flex: 1 1 auto;
+  }
+}

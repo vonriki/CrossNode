@@ -74,7 +74,7 @@ export function matchesExecutionUser(expected: unknown, actual: string, platform
   return expected.includes('\\') && expected.split('\\').at(-1)?.toLowerCase() === lower;
 }
 
-const providerExecutable = /^(?:claude|codex|dsh|deepseek|node(?:js)?|antigravity|agy|gemini|mcode|minimax|zcode|grok)(?:$|[-_.])/i;
+const providerExecutable = /^(?:claude|codex|dsh|deepseek|node(?:js)?|antigravity|agy|gemini|mcode|minimax|zcode|grok|hermes|python(?:3(?:\.\d+)?)?)(?:$|[-_.])/i;
 const providerWrapper = /^(?:env|sg|newgrp)$/i;
 
 function isPossibleProviderCommand(command: string): boolean {
@@ -227,7 +227,7 @@ export async function probeRemoteRuntimeStopped(input: RemoteRuntimeRecoveryInpu
     return {stopped:false,reason:'REMOTE_PLATFORM_UNSUPPORTED'};
   let stage: RuntimeStopDiagnostic['stage'] = 'runtime_binding';
   try {
-    if (!['dsh','claude','codex','antigravity','minimax','zcode','grok'].includes(input.provider) || !path.isAbsolute(input.runtime_directory) ||
+    if (!['dsh','claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(input.provider) || !path.isAbsolute(input.runtime_directory) ||
         (input.dsh_home !== undefined && !path.isAbsolute(input.dsh_home))) throw new Error('Invalid binding.');
     const uid = platform === 'linux' ? (options.uid ?? process.getuid?.()) : 0;
     if (uid === undefined) throw new Error('Execution user unavailable.');

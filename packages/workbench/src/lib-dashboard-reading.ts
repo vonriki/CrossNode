@@ -328,7 +328,7 @@ export function summarizeDashboardCache(
   };
 }
 
-/** Display names for all 7 supported providers in context initialization notes. */
+/** Display names for all 8 supported providers in context initialization notes. */
 export const CONTEXT_PROVIDER_NAMES: Record<string, string> = {
   claude: 'Claude',
   codex: 'Codex',
@@ -337,6 +337,7 @@ export const CONTEXT_PROVIDER_NAMES: Record<string, string> = {
   minimax: 'MiniMax',
   grok: 'Grok',
   zcode: 'ZCode',
+  hermes: 'Hermes Agent',
 };
 
 /** Initial-context wording names the conversation's own agent instead of assuming Claude. */

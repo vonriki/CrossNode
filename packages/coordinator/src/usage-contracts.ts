@@ -10,7 +10,7 @@ export const usageSummaryInputSchema = z
     from: z.string().datetime({ offset: true }).optional(),
     to: z.string().datetime({ offset: true }).optional(),
     project_id: id.optional(),
-    provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']).optional(),
+    provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']).optional(),
     model: z.string().min(1).max(200).optional(),
     node_id: id.optional(),
     /** Client Date.prototype.getTimezoneOffset() in minutes (e.g. -480 for UTC+8). */

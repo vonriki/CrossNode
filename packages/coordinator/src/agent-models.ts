@@ -21,6 +21,7 @@ import {
 import { minimaxDataDirectory } from '../../agent-host/src/minimax-account.ts';
 import { zcodeV2Dir } from '../../agent-host/src/zcode-credentials.ts';
 import { grokHomeDirectory } from '../../agent-host/src/grok-account.ts';
+import { hermesHomeDirectory } from '../../agent-host/src/hermes-account.ts';
 import { quotaExecutable } from '../../agent-host/src/quota-executable.ts';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
@@ -368,7 +369,9 @@ async function effectiveCatalogProfile(
                 ? node.remote_zcode
                 : profile.provider === 'grok'
                   ? node.remote_grok
-                  : undefined))
+                  : profile.provider === 'hermes'
+                    ? node.remote_hermes
+                    : undefined))
     : await quotaExecutable(profile);
   return { ...profile, executable };
 }
@@ -433,6 +436,16 @@ async function resolvedModelCatalogKey(input: CatalogProfile, nodes: Nodes) {
         path.join(grokHome, 'config.toml'),
       );
     }
+    if (profile.provider === 'hermes') {
+      const hermesHome = hermesHomeDirectory(
+        native?.kind === 'hermes' ? native : { kind: 'hermes' },
+        process.env,
+      );
+      localFiles.push(
+        path.join(hermesHome, 'config.yaml'),
+        path.join(hermesHome, '.env'),
+      );
+    }
     if (native?.kind === 'dsh') {
       if (native.provider_file) localFiles.push(native.provider_file);
       else if (native.home) {
@@ -479,7 +492,8 @@ async function resolvedModelCatalogKey(input: CatalogProfile, nodes: Nodes) {
           'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME',
           ...(profile.provider === 'minimax' ? ['MINIMAX_DATA_DIR', 'MINIMAX_API_KEY'] : []),
           ...(profile.provider === 'zcode' ? ['ZCODE_DATA_BASE_DIR', 'ZAI_API_KEY', 'ZHIPU_API_KEY', 'BIGMODEL_API_KEY'] : []),
-          ...(profile.provider === 'grok' ? ['GROK_HOME', 'XAI_API_KEY'] : [])])]
+          ...(profile.provider === 'grok' ? ['GROK_HOME', 'XAI_API_KEY'] : []),
+          ...(profile.provider === 'hermes' ? ['HERMES_HOME', 'OPENROUTER_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY'] : [])])]
           .sort().map(key => [key, process.env[key] ?? null]),
       ))) : null,
       versions,
@@ -545,7 +559,7 @@ export async function readAgentModels(
               signal.throwIfAborted();
               // Claude, Antigravity, MiniMax, and ZCode share their resident session catalog for cold display;
               // Codex's resident reader performs a fresh model/list, including refreshes.
-              if ((effectiveProfile.provider==='codex' || !refresh && !cache.peek(key) && (effectiveProfile.provider==='claude' || effectiveProfile.provider==='antigravity' || effectiveProfile.provider==='minimax' || effectiveProfile.provider==='zcode' || effectiveProfile.provider==='grok')) && options.readResident) {
+              if ((effectiveProfile.provider==='codex' || !refresh && !cache.peek(key) && (effectiveProfile.provider==='claude' || effectiveProfile.provider==='antigravity' || effectiveProfile.provider==='minimax' || effectiveProfile.provider==='zcode' || effectiveProfile.provider==='grok' || effectiveProfile.provider==='hermes')) && options.readResident) {
                 let reads = residentReads.get(nodes);
                 if (!reads) { reads = new Map(); residentReads.set(nodes, reads); }
                 let pending = reads.get(key);

@@ -8,6 +8,7 @@ import { managedAgentInstallation } from '../../agent-host/src/agent-executable-
 import { minimaxDataDirectory } from '../../agent-host/src/minimax-account.ts';
 import { zcodeDataDirectory } from '../../agent-host/src/zcode-account.ts';
 import { grokHomeDirectory } from '../../agent-host/src/grok-account.ts';
+import { hermesHomeDirectory } from '../../agent-host/src/hermes-account.ts';
 
 export type AgentIdentityContext = {
   executable?: (profile: AgentProfile) => string | undefined;
@@ -103,6 +104,16 @@ export function agentConnectionIdentity(profile: AgentProfile, context: AgentIde
         ? location(selected.grok_home)
         : local
           ? location(grokHomeDirectory(selected ?? { kind: 'grok' }, process.env))
+          : null,
+    };
+  } else if (profile.provider === 'hermes') {
+    const selected = native?.kind === 'hermes' ? native : undefined;
+    auth = {
+      kind: 'hermes',
+      hermes_home: selected?.hermes_home
+        ? location(selected.hermes_home)
+        : local
+          ? location(hermesHomeDirectory(selected ?? { kind: 'hermes' }, process.env))
           : null,
     };
   } else {

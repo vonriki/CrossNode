@@ -37,7 +37,7 @@ const claudeWorkflowSlashCommands: NativeSlashCommandCapability[] = [
 ];
 
 export const nativeControlsSchema = z.object({
-  provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']).optional(),
+  provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']).optional(),
   permission_mode: z.string().min(1).max(80).optional(),
   approval_policy: z.string().min(1).max(80).optional(),
   sandbox_mode: z.string().min(1).max(80).optional(),
@@ -63,20 +63,21 @@ export const nativeControlsSchema = z.object({
     ctx.addIssue({code:'custom',path:['codex_permissions'],message:'Choose a Codex permission profile or legacy sandbox settings, not both.'});
 });
 export type NativeControls = z.infer<typeof nativeControlsSchema>;
-export type NativeProvider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+export type NativeProvider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
 export type NativeApprovalHandler = (request: {request_id:string;tool_name:string;input:unknown;requires_user_interaction?:boolean;source?:NativeAgentSource}, signal?:AbortSignal) => Promise<{behavior:'allow';updatedInput?:unknown}|{behavior:'deny';message:string}>;
 
 const ANTIGRAVITY_PERMISSION_MODES = ['read_only', 'default', 'plan', 'full_access'] as const;
 export const MINIMAX_PERMISSION_MODES = ['read_only', 'default', 'plan', 'auto', 'full_access'] as const;
 export const ZCODE_PERMISSION_MODES = ['read_only', 'default', 'plan', 'auto', 'full_access'] as const;
 export const GROK_PERMISSION_MODES = ['read_only', 'default', 'plan', 'auto', 'full_access'] as const;
+export const HERMES_PERMISSION_MODES = ['read_only', 'default', 'plan', 'auto', 'full_access'] as const;
 
 export function defaultNativeControls(provider: NativeProvider, mode: PermissionMode = 'ask'): NativeControls {
   if (provider === 'antigravity') return {
     provider,
     permission_mode: mode === 'read_only' ? 'read_only' : mode === 'full_access' ? 'full_access' : 'default',
   };
-  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok') return {
+  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes') return {
     provider,
     permission_mode: mode === 'read_only' ? 'read_only' : mode === 'full_access' ? 'full_access' : mode === 'auto' ? 'auto' : 'default',
   };
@@ -122,6 +123,11 @@ export function resolveNativeControls(provider: NativeProvider, value: NativeCon
       fail('NATIVE_PERMISSION_UNAVAILABLE', 'Unsupported Grok permission configuration.');
     return {...controls,provider};
   }
+  if (provider === 'hermes') {
+    if (controls.sandbox_mode || controls.approval_policy || !(HERMES_PERMISSION_MODES as readonly string[]).includes(controls.permission_mode ?? ''))
+      fail('NATIVE_PERMISSION_UNAVAILABLE', 'Unsupported Hermes permission configuration.');
+    return {...controls,provider};
+  }
   if (provider === 'claude') {
     if (controls.permission_mode === 'crossnode_read_only')
       fail('NATIVE_PERMISSION_SELECTION_REQUIRED', 'Choose a native Claude permission mode. Read only is not a Claude permission mode.');
@@ -153,7 +159,7 @@ export function nativeBridgePermission(controls: NativeControls, retainedMode:Pe
       default: return retainedMode === 'auto' ? 'auto' : 'ask';
     }
   }
-  if (controls.provider === 'minimax' || controls.provider === 'zcode' || controls.provider === 'grok') {
+  if (controls.provider === 'minimax' || controls.provider === 'zcode' || controls.provider === 'grok' || controls.provider === 'hermes') {
     switch (controls.permission_mode) {
       case 'read_only': case 'plan': return 'read_only';
       case 'auto': return 'auto';
@@ -178,7 +184,7 @@ export function nativeBridgePermission(controls: NativeControls, retainedMode:Pe
 export function nativeRequiresFullAccess(controls: NativeControls): boolean {
   if(controls.provider==='codex'&&controls.codex_permissions)return false;
   if (controls.provider === 'antigravity') return controls.permission_mode === 'full_access';
-  if (controls.provider === 'minimax' || controls.provider === 'zcode' || controls.provider === 'grok') return controls.permission_mode === 'full_access';
+  if (controls.provider === 'minimax' || controls.provider === 'zcode' || controls.provider === 'grok' || controls.provider === 'hermes') return controls.permission_mode === 'full_access';
   return controls.provider === 'claude' ? controls.permission_mode === 'bypassPermissions'
     : (controls.sandbox_mode ?? controls.permission_mode) === 'danger-full-access';
 }
@@ -283,7 +289,7 @@ export function agentControlCapabilities(
       },
     };
   }
-  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok') {
+  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes') {
     const permissions = [
       entry('read_only', 'Read-only', { provider, permission_mode: 'read_only' }, 'Read-only project tools through Crossnode; edits and commands are disabled'),
       entry('default', 'Default', { provider, permission_mode: 'default' }, 'Native default policy; Crossnode handles execution requests automatically'),

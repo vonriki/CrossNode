@@ -1,5 +1,5 @@
 import { Avatar } from './ui-avatar.tsx';
-import { GROK_MARK } from './ui-provider-mark.tsx';
+import { GROK_MARK, HERMES_MARK } from './ui-provider-mark.tsx';
 
 /**
  * Pixel-art faces for called agents: Clawd (Claude), the Codex cloud, the Antigravity arch,
@@ -167,6 +167,15 @@ const SPRITES: Record<string, () => Grid> = {
     paint(32, (s) => {
       const mark = pathMask(GROK_MARK, 32, 25, 0.45, 'evenodd');
       s.shape((x, y) => Math.hypot(x - 16, y - 16) <= 15.7, (x, y) => (mark(x, y) ? '#ffffff' : '#0a0a0a'));
+    }),
+  // Hermes: winged caduceus emblem in warm Hellenic gold on a dark bronze disc.
+  hermes: () =>
+    paint(32, (s) => {
+      const mark = pathMask(HERMES_MARK, 32, 24, 0.45);
+      s.shape(
+        (x, y) => Math.hypot(x - 16, y - 16) <= 15.7,
+        (x, y) => (mark(x, y) ? mix('#f5d388', '#c58724', band(y / 32, 4)) : '#1c140c'),
+      );
     }),
 };
 

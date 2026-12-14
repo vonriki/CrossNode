@@ -2,6 +2,7 @@ import { claudeStartupCauses } from './claude-startup.ts';
 import { dshFailureDiagnostic } from './dsh-errors.ts';
 import { classifyZcodeRpcError, classifyZcodeText } from './zcode-diagnostics.ts';
 import { classifyGrokRpcError, classifyGrokText } from './grok-diagnostics.ts';
+import { classifyHermesRpcError, classifyHermesText } from './hermes-diagnostics.ts';
 
 /** Public runtime diagnostics are fixed descriptions, never provider error text or stacks. */
 export type RuntimeFailurePhase =
@@ -18,7 +19,7 @@ export type RuntimeFailurePhase =
   | 'waiting_model'
   | 'running';
 
-export type RuntimeFailureProvider = 'dsh' | 'codex' | 'claude' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+export type RuntimeFailureProvider = 'dsh' | 'codex' | 'claude' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
 const phases = new Set<RuntimeFailurePhase>([
   'preparing_bridge', 'forking_session', 'checking_configuration', 'preparing_agent', 'starting_cli',
   'initializing_agent', 'restoring_session', 'validating_message', 'configuring_permissions', 'submitting_message', 'waiting_model', 'running',
@@ -109,6 +110,13 @@ const grokCauses: Record<string, {reason: string; message: string}> = {
   GROK_RATE_LIMITED: {reason:'grok_rate_limited',message:'已达到 Grok 每周使用额度或频率限制，请等待额度重置或升级套餐后重试。'},
   ACP_PROTOCOL_UNSUPPORTED: {reason:'acp_protocol_unsupported',message:'当前 Grok CLI 未提供已验证的 ACP v1 协议，本轮消息未发送。'},
 };
+const hermesCauses: Record<string, {reason: string; message: string}> = {
+  AUTHENTICATION_REQUIRED: {reason:'native_authentication_required',message:'请先在该执行用户下运行 hermes setup 或 hermes model 配置模型服务凭据，再重试。本轮消息未发送。'},
+  NETWORK_UNREACHABLE: {reason:'network_unreachable',message:'无法连接到 Hermes 配置的模型服务，请检查执行节点的网络或代理设置后重试。本轮消息未发送。'},
+  HERMES_RATE_LIMITED: {reason:'rate_limited',message:'Hermes 所选模型服务触发频率或额度限制，请稍后重试或切换模型。'},
+  CONFIGURATION_ERROR: {reason:'configuration_invalid',message:'Hermes 模型或供应商配置无效，请检查 ~/.hermes/config.yaml 与所选模型后重试。本轮消息未发送。'},
+  ACP_PROTOCOL_UNSUPPORTED: {reason:'acp_protocol_unsupported',message:'当前 Hermes CLI 未提供已验证的 ACP v1 协议，本轮消息未发送。'},
+};
 const minimaxCauses: Record<string, {reason: string; message: string}> = {
   AUTHENTICATION_REQUIRED: {reason:'native_authentication_required',message:'请先在该执行用户下登录 MiniMax Code CLI（mcode）或配置认证信息，再重试。本轮消息未发送。'},
   NETWORK_UNREACHABLE: {reason:'network_unreachable',message:'无法连接到 MiniMax 服务，请检查执行节点的网络或代理设置后重试。本轮消息未发送。'},
@@ -178,9 +186,12 @@ export function runtimeFailure(error: unknown, context: {
   const grokClassified = context.provider === 'grok'
     ? (classifyGrokRpcError(error) ?? (typeof record.message === 'string' ? classifyGrokText(record.message) : null))
     : null;
+  const hermesClassified = context.provider === 'hermes'
+    ? (classifyHermesRpcError(error) ?? (typeof record.message === 'string' ? classifyHermesText(record.message) : null))
+    : null;
   // Native adapters intentionally replace spawn exceptions with these exact fixed strings.
-  const code = typeof record.code === 'string' && (Object.hasOwn(causes, record.code) || (context.provider === 'zcode' && Object.hasOwn(zcodeCauses, record.code)) || (context.provider === 'grok' && Object.hasOwn(grokCauses, record.code))) ? record.code
-    : zcodeClassified ?? grokClassified ?? (typeof record.message === 'string' && unavailable.has(record.message) ? 'AGENT_UNAVAILABLE' : undefined);
+  const code = typeof record.code === 'string' && (Object.hasOwn(causes, record.code) || (context.provider === 'zcode' && Object.hasOwn(zcodeCauses, record.code)) || (context.provider === 'grok' && Object.hasOwn(grokCauses, record.code)) || (context.provider === 'hermes' && Object.hasOwn(hermesCauses, record.code))) ? record.code
+    : zcodeClassified ?? grokClassified ?? hermesClassified ?? (typeof record.message === 'string' && unavailable.has(record.message) ? 'AGENT_UNAVAILABLE' : undefined);
   const fork = code === 'NATIVE_FORK_UNAVAILABLE' || code === 'NATIVE_FORK_TIMEOUT';
   const forkReason = fork && typeof record.reason === 'string' && Object.hasOwn(forkReasons, record.reason) ? record.reason : undefined;
   return {
@@ -193,7 +204,7 @@ export function runtimeFailure(error: unknown, context: {
     ...(fork && typeof record.stage === 'string' && forkStages.has(record.stage) ? {fork_stage: record.stage} : {}),
     ...(context.provider === 'dsh' && (code === 'BUSY' || code === 'DSH_HOME_BUSY')
       && typeof record.reason === 'string' && Object.hasOwn(busyReasons, record.reason)
-      ? busyReasons[record.reason] : forkReason ? {reason: forkReason, message: forkReasons[forkReason]} : context.provider === 'minimax' && code && Object.hasOwn(minimaxCauses, code) ? minimaxCauses[code] : context.provider === 'zcode' && code && Object.hasOwn(zcodeCauses, code) ? zcodeCauses[code] : context.provider === 'grok' && code && Object.hasOwn(grokCauses, code) ? grokCauses[code] : code ? causes[code] : fallback[context.phase]),
+      ? busyReasons[record.reason] : forkReason ? {reason: forkReason, message: forkReasons[forkReason]} : context.provider === 'minimax' && code && Object.hasOwn(minimaxCauses, code) ? minimaxCauses[code] : context.provider === 'zcode' && code && Object.hasOwn(zcodeCauses, code) ? zcodeCauses[code] : context.provider === 'grok' && code && Object.hasOwn(grokCauses, code) ? grokCauses[code] : context.provider === 'hermes' && code && Object.hasOwn(hermesCauses, code) ? hermesCauses[code] : code ? causes[code] : fallback[context.phase]),
     ...(error instanceof AntigravityToolPolicyError ? { message: error.message } : {}),
     ...dsh,
   };

@@ -7,11 +7,11 @@ export type AnimationBuiltinProvider = NonNullable<AnimationPackDefinition['buil
 export type PlayableAnimationPack = AnimationPackDefinition & { id?: string; revision?: number };
 
 export function animationProviderKey(provider?: string): AnimationBuiltinProvider {
-  return provider === 'codex' || provider === 'claude' || provider === 'dsh' || provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' ? provider : 'default';
+  return provider === 'codex' || provider === 'claude' || provider === 'dsh' || provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes' ? provider : 'default';
 }
 
 export function animationProviderBindingTarget(provider?: string): string {
-  return provider === 'codex' || provider === 'claude' || provider === 'dsh' || provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok'
+  return provider === 'codex' || provider === 'claude' || provider === 'dsh' || provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes'
     ? provider
     : 'default';
 }

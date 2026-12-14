@@ -48,7 +48,7 @@ export function bridgeStartup(events: readonly StartupEvent[], sessionId: string
     const total = measured(initial.total_ms);
     return elapsed !== null && total !== null ? total + elapsed : null;
   };
-  const attempted = receipt && ['crossnode/antigravity','crossnode/grok','crossnode/minimax','crossnode/zcode'].includes(String(native(receipt).method)) &&
+  const attempted = receipt && ['crossnode/antigravity','crossnode/grok','crossnode/hermes','crossnode/minimax','crossnode/zcode'].includes(String(native(receipt).method)) &&
     object(native(receipt).params).event === 'turn_started' ? receipt : undefined;
   const observed = [
     {id:'click_ack',milliseconds:measured(context.browser?.ackSeen)},

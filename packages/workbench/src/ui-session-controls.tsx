@@ -245,7 +245,8 @@ export function ConversationControls({ conversation: c, nativeCapabilities, acti
     c.agent_profile?.provider === 'antigravity' ||
     c.agent_profile?.provider === 'minimax' ||
     c.agent_profile?.provider === 'zcode' ||
-    c.agent_profile?.provider === 'grok';
+    c.agent_profile?.provider === 'grok' ||
+    c.agent_profile?.provider === 'hermes';
   const modeIndicator =
     workMode === 'plan' && !planShownInPermissionTrigger ? (
       <span className="session-mode-pill">

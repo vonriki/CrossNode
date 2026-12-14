@@ -24,7 +24,7 @@ import { AssistantOutputBody } from "./ui-assistant-output.tsx";
 import { ReplyImageContext, type ReplyImageContextValue } from "./ui-reply-image.tsx";
 import { ClaudeLiveSpinner } from "./ui-claude-spinner.tsx";
 import { AntigravityLiveSpinner } from "./ui-antigravity-spinner.tsx";
-import { CodexLiveSpinner, DshLiveSpinner, GrokLiveSpinner, MinimaxLiveSpinner } from "./ui-provider-spinner.tsx";
+import { CodexLiveSpinner, DshLiveSpinner, GrokLiveSpinner, HermesLiveSpinner, MinimaxLiveSpinner } from "./ui-provider-spinner.tsx";
 import { englishPendingLabel, type SpinnerActivityLike } from "./lib-agent-activity.ts";
 import './styles-conversation-motion.css';
 import { SmoothHeight } from './ui-smooth-height.tsx';
@@ -917,6 +917,8 @@ export function ChatMessage({
           <MinimaxLiveSpinner seed={seedId ?? agentName} startedAt={pendingStartedAt} activity={pendingActivity} />
         ) : provider === 'grok' ? (
           <GrokLiveSpinner seed={seedId ?? agentName} startedAt={pendingStartedAt} activity={pendingActivity} />
+        ) : provider === 'hermes' ? (
+          <HermesLiveSpinner seed={seedId ?? agentName} startedAt={pendingStartedAt} activity={pendingActivity} />
         ) : (
           <p className="msg-pending">
             {englishPendingLabel(pendingActivity ?? { label: pendingLabel })}

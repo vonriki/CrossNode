@@ -168,6 +168,7 @@ const english: Record<string,string> = {
   "MiniMax 路径": "MiniMax path",
   "ZCode 路径": "ZCode path",
   "Grok 路径": "Grok path",
+  "Hermes 路径": "Hermes path",
   "等待工作台空位": "Waiting for a workbench slot",
   "等待节点空位": "Waiting for a node slot",
   "等待工作区空闲": "Waiting for workspace",

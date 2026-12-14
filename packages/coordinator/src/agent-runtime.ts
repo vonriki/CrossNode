@@ -73,7 +73,9 @@ export function previewAgentProfile(
                 ? profile.native_config.data_dir
                 : profile.native_config?.kind === 'grok'
                   ? profile.native_config.grok_home
-                  : undefined;
+                  : profile.native_config?.kind === 'hermes'
+                    ? profile.native_config.hermes_home
+                    : undefined;
   if (nativePath && !absoluteOnNode(nativePath))
     fail(
       'INVALID_CONFIG',
@@ -185,6 +187,11 @@ export function zcodeLiveRuntimeHash(snapshot: AgentRuntimeSnapshot): string | u
 
 export function grokLiveRuntimeHash(snapshot: AgentRuntimeSnapshot): string | undefined {
   if (snapshot.provider !== 'grok') return undefined;
+  return liveInferenceRuntimeHash(snapshot);
+}
+
+export function hermesLiveRuntimeHash(snapshot: AgentRuntimeSnapshot): string | undefined {
+  if (snapshot.provider !== 'hermes') return undefined;
   return liveInferenceRuntimeHash(snapshot);
 }
 
@@ -397,7 +404,14 @@ export async function probeAgentProfile(
                       ? { GROK_HOME: profile.native_config.grok_home }
                       : {}),
                   }
-                : agentEnvironment(profile.environment_keys);
+                : profile.provider === 'hermes'
+                  ? {
+                      ...agentEnvironment(profile.environment_keys),
+                      ...(profile.native_config?.kind === 'hermes' && profile.native_config.hermes_home
+                        ? { HERMES_HOME: profile.native_config.hermes_home }
+                        : {}),
+                    }
+                  : agentEnvironment(profile.environment_keys);
       nativeResolved = profile.native_config?.kind === 'dsh';
     } catch {
       environment = {};

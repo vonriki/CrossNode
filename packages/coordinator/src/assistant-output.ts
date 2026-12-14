@@ -10,7 +10,7 @@ import { z } from 'zod';
 import {nativeAgentSourceSchema} from '../../contracts/src/native-subagents.ts';
 import {codexNativeGoalStateSchema,codexNativeGoalResultSchema} from '../../contracts/src/codex-native-goal.ts';
 
-type Provider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+type Provider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
 type ObjectValue = Record<string, any>;
 type Phase = 'commentary' | 'partial_answer' | 'final_answer';
 
@@ -152,6 +152,8 @@ export interface AssistantOutputProjection extends AssistantOutput {
   zcode_tool_ids?: string[];
   grok_session_id?: string;
   grok_tool_ids?: string[];
+  hermes_session_id?: string;
+  hermes_tool_ids?: string[];
 }
 
 const record = (value: unknown): value is ObjectValue =>
@@ -304,6 +306,9 @@ function initial(provider: Provider, current: unknown): AssistantOutputProjectio
   if (id(old.grok_session_id)) state.grok_session_id = old.grok_session_id;
   if (Array.isArray(old.grok_tool_ids))
     state.grok_tool_ids = old.grok_tool_ids.filter((value: unknown) => id(value)).slice(-512);
+  if (id(old.hermes_session_id)) state.hermes_session_id = old.hermes_session_id;
+  if (Array.isArray(old.hermes_tool_ids))
+    state.hermes_tool_ids = old.hermes_tool_ids.filter((value: unknown) => id(value)).slice(-512);
   if (record(old.dsh)) {
     state.dsh = {
       session_id: id(old.dsh.session_id),
@@ -1472,6 +1477,57 @@ function projectGrok(state: AssistantOutputProjection, payload: ObjectValue, nat
   if (target) write(state, target, payload.text, true);
 }
 
+/** Hermes Agent CLI ACP session updates: tool boundaries delimit visible messages. */
+function projectHermes(state: AssistantOutputProjection, payload: ObjectValue, native: ObjectValue) {
+  if (native.crossnode?.replay === true) return;
+  const params = record(native.params) ? native.params : {};
+  const sessionId = id(params.sessionId);
+  if (!sessionId || (state.hermes_session_id && state.hermes_session_id !== sessionId)) return;
+  if (native.method === 'crossnode/hermes') {
+    if (params.event === 'session_started' || params.event === 'turn_started') state.hermes_session_id = sessionId;
+    if (!state.hermes_session_id) return;
+    if (params.event === 'interjection_accepted') {
+      anchorInput(state, params.nativeInputId);
+      return;
+    }
+    if (params.event === 'turn_finished') {
+      if (payload.kind !== 'turn.finished' || payload.status !== 'completed' ||
+          params.status !== 'completed' || params.stopReason !== 'end_turn') {
+        interrupted(state, payload.status === 'unverified');
+        return;
+      }
+      const active = find(state, state.active_id);
+      if (active && !active.has_tools) {
+        active.settled = true;
+        active.candidate = true;
+        active.status = 'complete';
+      }
+      complete(state, active);
+    }
+    return;
+  }
+  if (!state.hermes_session_id || native.method !== 'session/update') return;
+  const update = params.update;
+  if (!record(update)) return;
+  if (['tool_call', 'tool_call_update'].includes(update.sessionUpdate)) {
+    const toolId = id(update.toolCallId);
+    if (!toolId) return;
+    const seen = state.hermes_tool_ids ??= [];
+    if (!seen.includes(toolId)) {
+      if (seen.length >= 512) { state.truncated = true; return; }
+      seen.push(toolId);
+      toolsAfter(state);
+    }
+    return;
+  }
+  if (update.sessionUpdate !== 'agent_message_chunk' || update.content?.type !== 'text' ||
+      typeof update.content.text !== 'string' || payload.kind !== 'message.delta' ||
+      payload.text !== update.content.text) return;
+  let target = find(state, state.active_id);
+  if (!target || target.has_tools) target = message(state, generatedId(state, 'hermes'), 'protocol');
+  if (target) write(state, target, payload.text, true);
+}
+
 /** Incremental, immutable projection of already-sanitized native events. */
 export function projectAssistantOutput(
   provider: Provider,
@@ -1524,6 +1580,7 @@ export function projectAssistantOutput(
       else if (provider === 'minimax') projectMinimax(state, payload, payload.native);
       else if (provider === 'zcode') projectZcode(state, payload, payload.native);
       else if (provider === 'grok') projectGrok(state, payload, payload.native);
+      else if (provider === 'hermes') projectHermes(state, payload, payload.native);
       else if (provider === 'dsh') projectDsh(state, payload, payload.native);
       else if (provider === 'codex') projectCodex(state, payload, payload.native);
       else projectClaude(state, payload, payload.native);

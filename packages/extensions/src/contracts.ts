@@ -4,7 +4,7 @@ import { id } from '../../contracts/src/index.ts';
 export const MAX_SKILL_BYTES = 1024 * 1024;
 export const MAX_SKILL_FILE_BYTES = 256 * 1024;
 export const MAX_SKILL_FILES = 128;
-export const ALL_EXTENSION_PROVIDERS = ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok'] as const;
+export const ALL_EXTENSION_PROVIDERS = ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'] as const;
 export const extensionProviderSchema = z.enum(ALL_EXTENSION_PROVIDERS);
 export type ExtensionProvider = z.infer<typeof extensionProviderSchema>;
 const revision = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);

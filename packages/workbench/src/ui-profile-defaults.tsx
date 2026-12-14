@@ -82,7 +82,7 @@ function permissionShortLabel(provider: string, option: NativePermissionOption):
       case 'dontAsk': return agentT('不询问', "Don't ask");
     }
   }
-  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok') {
+  if (provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes') {
     switch (option.id) {
       case 'read-only': case 'read_only': return agentT('只读', 'Read-only');
       case 'default': return agentT('默认', 'Default');

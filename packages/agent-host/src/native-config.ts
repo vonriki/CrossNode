@@ -17,6 +17,7 @@ import type { RuntimeSettings } from './runtime-settings.ts';
 import { minimaxDataDirectory } from './minimax-account.ts';
 import { zcodeDataDirectory } from './zcode-account.ts';
 import { grokHomeDirectory } from './grok-account.ts';
+import { hermesHomeDirectory } from './hermes-account.ts';
 import { codexConfigBinding } from './codex-config-binding.ts';
 
 export const nativeContentHash = (bytes: string | Buffer) =>
@@ -464,6 +465,18 @@ export async function inspectNativeConfiguration(
   if (native.kind === 'grok') {
     if (native.grok_home) await existingDirectory(native.grok_home);
     const directory = grokHomeDirectory(native, source);
+    return {
+      ...base,
+      reference: directory,
+      profile: null,
+      status: 'valid',
+      binding_status: 'not_applicable',
+      reason: 'NATIVE_CONFIG_DIRECTORY_REFERENCE',
+    };
+  }
+  if (native.kind === 'hermes') {
+    if (native.hermes_home) await existingDirectory(native.hermes_home);
+    const directory = hermesHomeDirectory(native, source);
     return {
       ...base,
       reference: directory,

@@ -49,7 +49,7 @@ type ViewState = { open: boolean; ended: boolean; filter: SubagentFilter; query:
 type DetailEventRow = { sequence: number; kind: string; payload: unknown; created_at: string };
 const views = new Map<string, ViewState>();
 const freshView = (): ViewState => ({open: true, ended: false, filter: 'all', query: '', scroll: 0});
-const providers = {codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity: 'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok'};
+const providers = {codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity: 'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok', hermes: 'Hermes Agent'};
 
 function subagentRefreshErrorLabel(error: ApiError, full: boolean): string {
   const base = full

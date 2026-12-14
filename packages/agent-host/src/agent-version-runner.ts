@@ -92,7 +92,7 @@ try {
     Object.keys(input).some(
       (key) => !['provider', 'executable', 'executable_args'].includes(key),
     ) ||
-    !['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok'].includes(input.provider) ||
+    !['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'].includes(input.provider) ||
     !absolute(input.executable) ||
     !Array.isArray(input.executable_args) ||
     input.executable_args.length > 1 ||

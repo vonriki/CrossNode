@@ -38,6 +38,7 @@ export interface ConversationOutputProjection {
   minimax_session_id?: string;
   zcode_session_id?: string;
   grok_session_id?: string;
+  hermes_session_id?: string;
 }
 
 function addInputAnchor(
@@ -53,7 +54,7 @@ function addInputAnchor(
   state.input_anchors = anchors.slice(-64);
 }
 
-type Provider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+type Provider = 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
 
 function record(value: unknown): value is Record<string, any> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -118,6 +119,8 @@ function initial(current: string | ConversationOutputProjection | null | undefin
     state.zcode_session_id = source.zcode_session_id;
   if (typeof source.grok_session_id === 'string' && source.grok_session_id.length > 0 && source.grok_session_id.length <= 512)
     state.grok_session_id = source.grok_session_id;
+  if (typeof source.hermes_session_id === 'string' && source.hermes_session_id.length > 0 && source.hermes_session_id.length <= 512)
+    state.hermes_session_id = source.hermes_session_id;
   const previous = source.claude;
   if (record(previous)) {
     const start =
@@ -377,6 +380,20 @@ export function projectConversationOutput(
     if (native?.method === 'crossnode/grok' && (native.params.event === 'session_started' || native.params.event === 'turn_started'))
       state.grok_session_id = sid;
     if (!state.grok_session_id) return state;
+    if (native?.crossnode?.replay !== true && native?.method === 'session/update' &&
+        native.params?.update?.sessionUpdate === 'agent_message_chunk' &&
+        native.params.update.content?.type === 'text' && payload.kind === 'message.delta' &&
+        typeof payload.text === 'string' && native.params.update.content.text === payload.text)
+      append(state, payload.text);
+    return state;
+  }
+  if (provider === 'hermes') {
+    const sid = native?.params?.sessionId;
+    if (typeof sid !== 'string' || !sid || sid.length > 512 || native?.crossnode?.replay === true ||
+        (state.hermes_session_id && state.hermes_session_id !== sid)) return state;
+    if (native?.method === 'crossnode/hermes' && (native.params.event === 'session_started' || native.params.event === 'turn_started'))
+      state.hermes_session_id = sid;
+    if (!state.hermes_session_id) return state;
     if (native?.crossnode?.replay !== true && native?.method === 'session/update' &&
         native.params?.update?.sessionUpdate === 'agent_message_chunk' &&
         native.params.update.content?.type === 'text' && payload.kind === 'message.delta' &&

@@ -87,6 +87,33 @@
   }
 }
 
+/* Hermes: warm Hellenic gold & amber-bronze. */
+.pv-spinner[data-provider='hermes'] {
+  --pv-hm-gold: #d99b38;
+  --pv-hm-deep: #9b6516;
+  --pv-hm-track: rgba(217, 155, 56, 0.24);
+  --pv-lo: #b47a1f;
+  --pv-hi: #7c4f0d;
+}
+
+:root[data-theme='dark'] .pv-spinner[data-provider='hermes'] {
+  --pv-hm-gold: #eab85c;
+  --pv-hm-deep: #c58724;
+  --pv-hm-track: rgba(234, 184, 92, 0.22);
+  --pv-lo: #d99b38;
+  --pv-hi: #fae5ad;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] .pv-spinner[data-provider='hermes'] {
+    --pv-hm-gold: #eab85c;
+    --pv-hm-deep: #c58724;
+    --pv-hm-track: rgba(234, 184, 92, 0.22);
+    --pv-lo: #d99b38;
+    --pv-hi: #fae5ad;
+  }
+}
+
 .pv-label {
   min-width: 0;
   overflow: hidden;
@@ -559,8 +586,67 @@
   }
 }
 
+/* ---------- Hermes: golden winged caduceus with messenger cadence arc ---------- */
+.pv-hermes-wing {
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.pv-hermes-wing .pv-hm-track {
+  stroke: var(--pv-hm-track, rgba(217, 155, 56, 0.24));
+  stroke-width: 1.5;
+}
+.pv-hermes-wing .pv-hm-arc {
+  stroke: var(--pv-hm-gold, #d99b38);
+  stroke-width: 1.9;
+  stroke-dasharray: 24 76;
+  stroke-dashoffset: 0;
+}
+.pv-hermes-wing .pv-hm-staff {
+  stroke: var(--pv-hm-deep, #9b6516);
+  stroke-width: 1.75;
+}
+.pv-hermes-wing .pv-hm-wing-l,
+.pv-hermes-wing .pv-hm-wing-r {
+  fill: var(--pv-hm-gold, #d99b38);
+  transform-box: fill-box;
+}
+.pv-hermes-wing .pv-hm-wing-l {
+  transform-origin: 100% 70%;
+}
+.pv-hermes-wing .pv-hm-wing-r {
+  transform-origin: 0% 70%;
+}
+.pv-hermes-wing[data-shape='think'] .pv-hm-arc {
+  animation: pv-gk-orbit 1.65s linear infinite;
+}
+.pv-hermes-wing[data-shape='read'] .pv-hm-arc {
+  stroke-dasharray: 40 60;
+  animation: pv-gk-orbit 1.1s linear infinite;
+}
+.pv-hermes-wing[data-shape='run'] .pv-hm-arc {
+  stroke-dasharray: 16 34;
+  animation: pv-gk-orbit-half 0.58s linear infinite;
+}
+.pv-hermes-wing[data-shape='edit'] .pv-hm-arc {
+  stroke-dasharray: 14 86;
+  animation: pv-gk-orbit 1.15s steps(8, end) infinite;
+}
+.pv-hermes-wing[data-shape='reply'] .pv-hm-arc {
+  animation: pv-gk-orbit 1.35s linear infinite, pv-gk-breathe 1.35s ease-in-out infinite;
+}
+.pv-hermes-wing[data-reduced='1'] .pv-hm-arc {
+  animation: none !important;
+  stroke-dashoffset: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pv-spinner .pv-grok-orbit .pv-gk-arc {
+  .pv-spinner .pv-grok-orbit .pv-gk-arc,
+  .pv-spinner .pv-hermes-wing .pv-hm-arc {
     animation: none;
   }
   .pv-label {

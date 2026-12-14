@@ -146,6 +146,7 @@ export const sharedNodeSchema = z
     remote_minimax: z.string().min(1).max(1024).nullable().optional(),
     remote_zcode: z.string().min(1).max(1024).nullable().optional(),
     remote_grok: z.string().min(1).max(1024).nullable().optional(),
+    remote_hermes: z.string().min(1).max(1024).nullable().optional(),
     auth_hint: z.enum(['password', 'private_key']),
     private_key_name: privateKeyNameSchema.nullable(),
   })
@@ -175,6 +176,7 @@ export const sharedNodeSchema = z
       ...(node.remote_minimax ? { remote_minimax: node.remote_minimax } : {}),
       ...(node.remote_zcode ? { remote_zcode: node.remote_zcode } : {}),
       ...(node.remote_grok ? { remote_grok: node.remote_grok } : {}),
+      ...(node.remote_hermes ? { remote_hermes: node.remote_hermes } : {}),
     });
     if (!candidate.success) {
       for (const issue of candidate.error.issues) {
@@ -852,6 +854,7 @@ function extractSharedNode(config: NodeConfig): SharedNode {
     ...(config.remote_minimax !== undefined ? { remote_minimax: config.remote_minimax } : {}),
     ...(config.remote_zcode !== undefined ? { remote_zcode: config.remote_zcode } : {}),
     ...(config.remote_grok !== undefined ? { remote_grok: config.remote_grok } : {}),
+    ...(config.remote_hermes !== undefined ? { remote_hermes: config.remote_hermes } : {}),
     auth_hint: authHint,
     private_key_name: authHint === 'private_key' ? safePrivateKeyBasename(config.private_key_file) : null,
   });
@@ -898,6 +901,7 @@ function sharedNodeToConfigFields(
     ...(shared.remote_minimax ? { remote_minimax: shared.remote_minimax } : {}),
     ...(shared.remote_zcode ? { remote_zcode: shared.remote_zcode } : {}),
     ...(shared.remote_grok ? { remote_grok: shared.remote_grok } : {}),
+    ...(shared.remote_hermes ? { remote_hermes: shared.remote_hermes } : {}),
   };
 }
 
@@ -925,6 +929,7 @@ function computeDiffFields(existing: NodeConfig, shared: SharedNode): string[] {
   if ((existing.remote_minimax ?? null) !== (shared.remote_minimax ?? null)) diffs.push('remote_minimax');
   if ((existing.remote_zcode ?? null) !== (shared.remote_zcode ?? null)) diffs.push('remote_zcode');
   if ((existing.remote_grok ?? null) !== (shared.remote_grok ?? null)) diffs.push('remote_grok');
+  if ((existing.remote_hermes ?? null) !== (shared.remote_hermes ?? null)) diffs.push('remote_hermes');
   return diffs;
 }
 

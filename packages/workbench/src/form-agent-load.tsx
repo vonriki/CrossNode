@@ -130,7 +130,9 @@ export function AgentLoaderEditor({
               ? node?.remote_zcode
               : provider === "grok"
                 ? node?.remote_grok
-                : undefined;
+                : provider === "hermes"
+                  ? node?.remote_hermes
+                  : undefined;
   // Only execution inputs may reload the Agent; the display name is independent.
   const identity = JSON.stringify({
     provider,

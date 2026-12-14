@@ -25,6 +25,8 @@ const PROVIDER_COLORS: Record<string, string> = {
   zcode: '#3b82f6',
   // Space silver: Grok's brand is monochrome, and ink would read as Codex.
   grok: '#8b9099',
+  // Warm Hellenic gold / amber-bronze for Hermes Agent.
+  hermes: '#d99b38',
 };
 
 function providerColor(provider: string) {
@@ -61,7 +63,7 @@ export function UsageView() {
       tz_offset_minutes: tzOffset,
       ...(projectId ? { project_id: projectId } : {}),
       ...(providerFilter
-        ? { provider: providerFilter as 'codex' | 'claude' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' }
+        ? { provider: providerFilter as 'codex' | 'claude' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes' }
         : {}),
       ...(modelFilter ? { model: modelFilter } : {}),
       ...(nodeFilter ? { node_id: nodeFilter } : {}),

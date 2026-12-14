@@ -600,7 +600,7 @@ export async function dispatchManagementProcedure(
     }
     const previous=backend.agentProfiles.get(p.id);
     const supportsAccount = (pr: AgentProfileRecord) =>
-      ['claude','codex','antigravity','minimax','zcode','grok'].includes(pr.provider);
+      ['claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(pr.provider);
     const previousAccount=supportsAccount(previous)?agentAccountScope(previous,backend.nodes):null;
     const updated = backend.agentProfiles.update(p.id, p.expected_revision, p.profile);
     backend.codexNetwork.changed(updated);
@@ -629,13 +629,13 @@ export async function dispatchManagementProcedure(
     return previewAgentProfile(backend.agentProfiles.get(p.id), backend.nodes);
   if (method === 'agent_profiles.account') {
     const profile=backend.agentProfiles.get(p.id);
-    if(!['claude','codex','antigravity','minimax','zcode','grok'].includes(profile.provider))
+    if(!['claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(profile.provider))
       return readAgentAccount(profile,backend.nodes,backend.shutdownAbort.signal);
     const key=agentAccountScope(profile,backend.nodes);
     if(p.refresh)return backend.refreshAccount(profile,true);
     if(profile.node_id==='local'&&await backend.reconcileAccountCredentials(profile,key))
       backend.accountRefresh?.notify();
-    const provider = profile.provider==='codex'?'codex':profile.provider==='antigravity'?'antigravity':profile.provider==='minimax'?'minimax':profile.provider==='zcode'?'zcode':profile.provider==='grok'?'grok':'claude';
+    const provider = profile.provider==='codex'?'codex':profile.provider==='antigravity'?'antigravity':profile.provider==='minimax'?'minimax':profile.provider==='zcode'?'zcode':profile.provider==='grok'?'grok':profile.provider==='hermes'?'hermes':'claude';
     const snapshot=backend.agentAccounts.snapshot(profile.id,key,provider);
     return profile.node_id!=='local'&&!backend.nodes.get(profile.node_id).connected&&snapshot.observed_at
       ? {...snapshot,stale:true,reason:'NODE_NOT_CONNECTED'}:snapshot;
@@ -689,7 +689,7 @@ export async function dispatchManagementProcedure(
       markRequestRejected(error);
       throw error;
     }
-    const accountScopes=backend.agentProfiles.list().filter(profile=>['claude','codex','antigravity','minimax','zcode','grok'].includes(profile.provider)&&profile.node_id===p.node_id)
+    const accountScopes=backend.agentProfiles.list().filter(profile=>['claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(profile.provider)&&profile.node_id===p.node_id)
       .map(profile=>({profile,key:agentAccountScope(profile,backend.nodes)}));
     const node = backend.nodes.update(p);
     for(const {profile,key} of accountScopes){

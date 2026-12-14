@@ -182,7 +182,7 @@ function ChangeFileDiffBody({
     <ErrorNote error={detail.error} onRetry={retry} />
     {data?.changes.map(change => <section className="conversation-change-patch" key={change.id}>
       <div className="conversation-change-patch-head">
-        <span>{({host: 'Crossnode', codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity: 'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok'} as Record<string, string>)[change.source] ?? change.source}{change.diff_scope === 'fragment' ? ' · ' + t('编辑片段', 'Edit fragment') : ''}{change.restored ? ' · ' + t('已撤销', 'Undone') : ''}</span>
+        <span>{({host: 'Crossnode', codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity: 'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok', hermes: 'Hermes Agent'} as Record<string, string>)[change.source] ?? change.source}{change.diff_scope === 'fragment' ? ' · ' + t('编辑片段', 'Edit fragment') : ''}{change.restored ? ' · ' + t('已撤销', 'Undone') : ''}</span>
         <time>{change.created_at ? new Date(change.created_at).toLocaleString(getLocale()) : ''}</time>
       </div>
       {change.diff ? <WrapRegion><pre tabIndex={0} className="conversation-change-diff" aria-label={t('文件差异', 'File diff')}>

@@ -1,6 +1,6 @@
 /** Presentation contracts are intentionally provider-neutral: adapters own the choices. */
 export type NativeControls = {
-  provider?: 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+  provider?: 'claude' | 'codex' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
   permission_mode?: string;
   approval_policy?: string;
   sandbox_mode?: string;
@@ -85,7 +85,7 @@ export function selectedNativePermission(
 ): NativePermissionOption | undefined {
   if (!capabilities || !controls || (controls.provider && controls.provider !== capabilities.provider)) return undefined;
   const selected=capabilities.permissions.find(option => {
-    if (workMode === 'plan' && (capabilities.provider === 'claude' || capabilities.provider === 'antigravity' || capabilities.provider === 'minimax' || capabilities.provider === 'zcode' || capabilities.provider === 'grok')) return option.controls.permission_mode === 'plan';
+    if (workMode === 'plan' && (capabilities.provider === 'claude' || capabilities.provider === 'antigravity' || capabilities.provider === 'minimax' || capabilities.provider === 'zcode' || capabilities.provider === 'grok' || capabilities.provider === 'hermes')) return option.controls.permission_mode === 'plan';
     return sameNativeControls(option.controls,controls);
   });
   if(selected)return selected;
@@ -121,7 +121,7 @@ export function nativePermissionPatch(option:NativePermissionOption, previous:{
   const planning=option.controls.permission_mode==='plan';
   const baseModes = option.controls.provider === 'antigravity'
     ? ['read_only', 'default', 'full_access']
-    : option.controls.provider === 'minimax' || option.controls.provider === 'zcode' || option.controls.provider === 'grok'
+    : option.controls.provider === 'minimax' || option.controls.provider === 'zcode' || option.controls.provider === 'grok' || option.controls.provider === 'hermes'
       ? ['read_only', 'default', 'auto', 'full_access']
       : ['default', 'acceptEdits', 'auto', 'dontAsk', 'bypassPermissions'];
   const restore=planning && previous.native_controls && baseModes.includes(previous.native_controls.permission_mode ?? '')

@@ -16,7 +16,7 @@ const payloadSchema = z.object({
   execution_user: z.string().min(1),
   project_directories: z.array(absolutePath).default([]),
   known_locations: z.array(z.object({
-    provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']), executable: absolutePath,
+    provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']), executable: absolutePath,
     executable_args: z.array(z.string()).optional(),
   })).default([]),
 });

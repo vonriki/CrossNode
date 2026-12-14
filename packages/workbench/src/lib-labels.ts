@@ -117,6 +117,7 @@ export const providerLabel: Record<string, string> = {
   minimax: 'MiniMax',
   zcode: 'ZCode',
   grok: 'Grok',
+  hermes: 'Hermes Agent',
 };
 
 export const sessionStatus: Record<string, [string, Tone]> = liveMessages(() => ({

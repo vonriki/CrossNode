@@ -621,7 +621,7 @@ export class CharacterAnimations {
       const args = animationProcedures['character_bindings.set'].parse(input);
       if (args.scope === 'global' && args.target !== '*')
         fail('INVALID_REQUEST', 'Global character bindings must target *.');
-      if (args.scope === 'provider' && !['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'default'].includes(args.target))
+      if (args.scope === 'provider' && !['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes', 'default'].includes(args.target))
         fail('INVALID_REQUEST', 'Unsupported character provider target.');
       if (args.scope === 'profile') {
         id.parse(args.target);
@@ -679,7 +679,7 @@ export class CharacterAnimations {
       ...(provider === undefined ? {} : { provider }),
     });
     const providerTarget =
-      provider && ['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok'].includes(provider) ? provider : 'default';
+      provider && ['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'].includes(provider) ? provider : 'default';
     const candidates = [
       profileId ? this.binding('profile', profileId) : null,
       this.binding('provider', providerTarget),

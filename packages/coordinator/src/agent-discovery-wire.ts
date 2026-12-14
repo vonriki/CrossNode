@@ -3,7 +3,7 @@ import type { AgentDiscoveryCandidate, AgentDiscoveryReport } from './agent-disc
 
 // This bounds a single damaged protocol frame, never the number of installations or results.
 export const discoveryFrameBytes = 8 * 1024 * 1024;
-const provider = z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']);
+const provider = z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']);
 const draft = z.object({
   node_id: z.string(), provider, name: z.string(), executable: z.string(),
   executable_args: z.array(z.string()), environment_keys: z.array(z.string()),

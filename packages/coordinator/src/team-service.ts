@@ -383,6 +383,8 @@ export class TeamService {
         fail('AGENT_PLATFORM_UNSUPPORTED', 'ZCode team execution has not been validated.');
       if (profile.provider === 'grok')
         fail('AGENT_PLATFORM_UNSUPPORTED', 'Grok team execution has not been validated.');
+      if (profile.provider === 'hermes')
+        fail('AGENT_PLATFORM_UNSUPPORTED', 'Hermes team execution has not been validated.');
       if (profile.revision !== member.expected_profile_revision)
         fail('VERSION_CONFLICT', 'An Agent profile changed after team selection.');
       const preview = previewAgentProfile(profile, this.ports.nodes);
@@ -656,6 +658,8 @@ export class TeamService {
       fail('AGENT_PLATFORM_UNSUPPORTED', 'ZCode team execution has not been validated.');
     if (profile.provider === 'grok')
       fail('AGENT_PLATFORM_UNSUPPORTED', 'Grok team execution has not been validated.');
+    if (profile.provider === 'hermes')
+      fail('AGENT_PLATFORM_UNSUPPORTED', 'Hermes team execution has not been validated.');
     if (!this.matchesRuntime(current, context.member.id, profile))
       fail(
         'TEAM_PROFILE_CHANGED',

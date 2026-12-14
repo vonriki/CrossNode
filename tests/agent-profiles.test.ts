@@ -39,7 +39,7 @@ function setup(t: TestContext) {
 }
 
 test('Agent profile defaults cover existing Agent products without sharing mutable arrays', () => {
-  assert.deepEqual(agentProviderSchema.options, ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']);
+  assert.deepEqual(agentProviderSchema.options, ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']);
   const first = agentProfileSchema.parse(claude);
   assert.deepEqual(first, {
     ...claude,

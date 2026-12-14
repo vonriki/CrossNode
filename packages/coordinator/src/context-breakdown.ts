@@ -72,6 +72,7 @@ export const PROVIDER_DEFAULT_SYSTEM_PROMPT_TOKENS: Record<DashboardUpdate['prov
   minimax: 2400,
   grok: 2600,
   zcode: 2600,
+  hermes: 2600,
 };
 
 export const PROVIDER_DEFAULT_CORE_MCP_TOKENS: Record<DashboardUpdate['provider'], number> = {
@@ -82,6 +83,7 @@ export const PROVIDER_DEFAULT_CORE_MCP_TOKENS: Record<DashboardUpdate['provider'
   minimax: 4400,
   grok: 4400,
   zcode: 4400,
+  hermes: 4400,
 };
 
 const safeNonNegInt = (value: number | undefined, fallback = 0): number =>
@@ -89,7 +91,7 @@ const safeNonNegInt = (value: number | undefined, fallback = 0): number =>
 
 /**
  * Produces an honest, total-calibrated context breakdown for providers without native
- * per-category telemetry (Codex, Antigravity, DSH, MiniMax, Grok, ZCode, and Claude
+ * per-category telemetry (Codex, Antigravity, DSH, MiniMax, Grok, ZCode, Hermes, and Claude
  * before its first native summary).
  *
  * Guarantees:

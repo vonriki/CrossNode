@@ -690,12 +690,129 @@
     opacity: 0;
   }
 }
+/* Hermes winged golden companion (ui-hermes-mascot.tsx). */
+.chat-foot:has(.composer-mascot-hermes) {
+  padding-top: 62px;
+}
+.composer-mascot-hermes {
+  --hm-gold: #d99b38;
+  --hm-deep: #9b6516;
+  --hm-hi: #f5d388;
+  --hm-visor: #1b140b;
+  --hm-eye: #fae5ad;
+  right: 4px;
+  bottom: 0;
+  width: 96px;
+  height: 70px;
+}
+.composer-mascot-hermes-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.composer-hm-hit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.composer-hm-body-group {
+  transform-origin: 48px 64px;
+}
+.composer-hm-orb {
+  stroke: var(--hm-deep);
+  stroke-width: 1.2;
+}
+.composer-hm-crest {
+  fill: none;
+  stroke: var(--hm-hi);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+.composer-hm-finial {
+  fill: var(--hm-hi);
+  stroke: var(--hm-deep);
+  stroke-width: 0.9;
+}
+.composer-hm-visor {
+  fill: var(--hm-visor);
+  stroke: var(--hm-hi);
+  stroke-width: 0.8;
+  stroke-opacity: 0.45;
+}
+.composer-hm-gaze {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.composer-hm-e {
+  display: none;
+  fill: var(--hm-eye);
+}
+.composer-hm-e-happy {
+  fill: none;
+  stroke: var(--hm-eye);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.composer-mascot-hermes[data-eyes='open'] .composer-hm-e-open { display: inline; }
+.composer-mascot-hermes[data-eyes='shut'] .composer-hm-e-shut { display: inline; }
+.composer-mascot-hermes[data-eyes='round'] .composer-hm-e-round { display: inline; }
+.composer-mascot-hermes[data-eyes='happy'] .composer-hm-e-happy { display: inline; }
+.composer-mascot-hermes[data-blink='1'] .composer-hm-e { display: none; }
+.composer-mascot-hermes[data-blink='1'] .composer-hm-e-shut { display: inline; }
+
+.composer-hm-wing {
+  transform-box: fill-box;
+}
+.composer-hm-wing-l { transform-origin: 100% 70%; }
+.composer-hm-wing-r { transform-origin: 0% 70%; }
+.composer-hm-spark {
+  fill: var(--hm-hi);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: composer-gb-twinkle 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(100ms + var(--i) * 140ms);
+}
+.composer-hm-z {
+  fill: var(--hm-gold);
+  font-family: var(--mono, monospace);
+  font-weight: 700;
+}
+.composer-mascot-hermes[data-phase='arrive'] .composer-hm-body-group {
+  animation: composer-mm-rise 680ms cubic-bezier(0.3, 1.32, 0.45, 1) both;
+}
+.composer-mascot-hermes[data-action='flutter'] .composer-hm-wing-l {
+  animation: composer-hm-flap-l 420ms ease-in-out 3;
+}
+.composer-mascot-hermes[data-action='flutter'] .composer-hm-wing-r {
+  animation: composer-hm-flap-r 420ms ease-in-out 3;
+}
+.composer-mascot-hermes[data-action='hop'] .composer-hm-body-group,
+.composer-mascot-hermes[data-action='happy'] .composer-hm-body-group {
+  animation: composer-mm-hop 780ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.composer-mascot-hermes[data-action='surprise'] .composer-hm-body-group {
+  animation: composer-mm-hop 620ms ease-out both;
+}
+.composer-mascot-hermes[data-reduced='1'] * {
+  animation: none !important;
+}
+@keyframes composer-hm-flap-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes composer-hm-flap-r {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(16deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .composer-mascot-player > svg {
     animation: none;
   }
   .composer-mascot-minimax *,
-  .composer-mascot-grok * {
+  .composer-mascot-grok *,
+  .composer-mascot-hermes * {
     animation: none !important;
   }
 }

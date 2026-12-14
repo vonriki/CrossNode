@@ -9,6 +9,7 @@ import { minimaxPlan, minimaxPlanIdentity } from '../../agent-host/src/quota-min
 import { minimaxDataDirectory } from '../../agent-host/src/minimax-account.ts';
 import { zcodeV2Dir } from '../../agent-host/src/zcode-credentials.ts';
 import { grokHomeDirectory } from '../../agent-host/src/grok-account.ts';
+import { hermesHomeDirectory } from '../../agent-host/src/hermes-account.ts';
 import { resolveAgentExecutable } from '../../agent-host/src/quota-executable.ts';
 import { quotaReaderResultSchema, unavailableQuota, type QuotaReaderResult } from '../../agent-host/src/quota-reader-contract.ts';
 import type { DashboardQuota, DashboardSnapshot, DashboardUpdate } from '../../contracts/src/dashboard.ts';
@@ -221,7 +222,7 @@ export class DashboardQuotas {
     // projection compatible with existing cached readings.
     const node = profile.node_id === 'local' ? null : this.nodes.config(profile.node_id);
     const executable = resolveAgentExecutable(profile) ?? (profile.provider === 'codex' ? node?.remote_codex
-      : profile.provider === 'claude' ? node?.remote_claude : profile.provider === 'dsh' ? node?.remote_dsh : profile.provider === 'minimax' ? node?.remote_minimax : profile.provider === 'zcode' ? node?.remote_zcode : profile.provider === 'grok' ? node?.remote_grok : undefined);
+      : profile.provider === 'claude' ? node?.remote_claude : profile.provider === 'dsh' ? node?.remote_dsh : profile.provider === 'minimax' ? node?.remote_minimax : profile.provider === 'zcode' ? node?.remote_zcode : profile.provider === 'grok' ? node?.remote_grok : profile.provider === 'hermes' ? node?.remote_hermes : undefined);
     const binding = { ...source, executable, web_search: 'disabled', environment_keys: [...source.environment_keys].sort() };
     // Invalidate a local cached account immediately after native sign-in changes.
     const files: string[] = [];
@@ -273,6 +274,16 @@ export class DashboardQuotas {
         grokApiKeyHash = hash(process.env.XAI_API_KEY);
       }
     }
+    if (!node && profile.provider === 'hermes') {
+      const hermesHome = hermesHomeDirectory(
+        profile.native_config?.kind === 'hermes' ? profile.native_config : { kind: 'hermes' },
+        process.env,
+      );
+      files.push(
+        path.join(hermesHome, 'config.yaml'),
+        path.join(hermesHome, '.env'),
+      );
+    }
     const stamps = await Promise.all(files.map(async filename => {try{const stat=await fs.stat(filename);return [filename,stat.mtimeMs,stat.size];}catch{return [filename,null];}}));
     // Projection changes must re-read old numeric caches without rewriting their history.
     return hash(canonical({reader_projection_version:2,binding,
@@ -294,7 +305,7 @@ export class DashboardQuotas {
       if (!parsed.success) return false;
       const node = profile.node_id === 'local' ? null : this.nodes.config(profile.node_id);
       const executable = resolveAgentExecutable(profile) ?? (profile.provider === 'codex' ? node?.remote_codex
-        : profile.provider === 'claude' ? node?.remote_claude : profile.provider === 'dsh' ? node?.remote_dsh : profile.provider === 'minimax' ? node?.remote_minimax : profile.provider === 'zcode' ? node?.remote_zcode : profile.provider === 'grok' ? node?.remote_grok : undefined);
+        : profile.provider === 'claude' ? node?.remote_claude : profile.provider === 'dsh' ? node?.remote_dsh : profile.provider === 'minimax' ? node?.remote_minimax : profile.provider === 'zcode' ? node?.remote_zcode : profile.provider === 'grok' ? node?.remote_grok : profile.provider === 'hermes' ? node?.remote_hermes : undefined);
       return canonical(quotaBinding(profile, executable, node ? nodeRuntimeHash(node) : null)) ===
         canonical(quotaBinding(parsed.data, frozen.executable, frozen.node_runtime_hash));
     } catch { return false; }

@@ -130,15 +130,15 @@ export const inspectionScript = String.raw`set -eu
 # inheriting root's PATH through runuser. No shell startup files are executed.
 account_home=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6 || true)
 if [ -n "$account_home" ]; then HOME=$account_home; export HOME; fi
-PATH="$HOME/.local/bin:$HOME/.grok/bin:$HOME/.minimax-code/bin:$HOME/.minimax-code:$HOME/.zcode/runtime/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"; export PATH
+PATH="$HOME/.local/bin:$HOME/.hermes/hermes-agent/.venv/bin:$HOME/.hermes/bin:$HOME/.grok/bin:$HOME/.minimax-code/bin:$HOME/.minimax-code:$HOME/.zcode/runtime/bin:$HOME/.npm-global/bin:$HOME/.volta/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"; export PATH
 printf 'platform\t%s\n' "$(uname -s)"
 printf 'architecture\t%s\n' "$(uname -m)"
 printf 'user\t%s\n' "$(id -un)"
 printf 'home\t%s\n' "$HOME"
-for item in node claude codex dsh deepseek-harness mcode zcode grok tar gzip; do
+for item in node claude codex dsh deepseek-harness mcode zcode grok hermes hermes-acp tar gzip; do
   found=$(command -v "$item" 2>/dev/null || true)
   if [ -z "$found" ]; then
-    for candidate in "$HOME/.local/bin/$item" "$HOME/.grok/bin/$item" "$HOME/.minimax-code/bin/$item" "$HOME/.minimax-code/$item" "$HOME/.local/share/minimax-code/bin/$item" "$HOME/.local/share/minimax-code/$item" "$HOME/.zcode/runtime/bin/$item" "$HOME/.npm-global/bin/$item" "$HOME/.volta/bin/$item" "/opt/homebrew/bin/$item" "/usr/local/bin/$item" "/usr/bin/$item"; do
+    for candidate in "$HOME/.local/bin/$item" "$HOME/.hermes/hermes-agent/.venv/bin/$item" "$HOME/.hermes/bin/$item" "$HOME/.grok/bin/$item" "$HOME/.minimax-code/bin/$item" "$HOME/.minimax-code/$item" "$HOME/.local/share/minimax-code/bin/$item" "$HOME/.local/share/minimax-code/$item" "$HOME/.zcode/runtime/bin/$item" "$HOME/.npm-global/bin/$item" "$HOME/.volta/bin/$item" "/opt/homebrew/bin/$item" "/usr/local/bin/$item" "/usr/bin/$item"; do
       if [ -f "$candidate" ] && [ -x "$candidate" ]; then found=$candidate; break; fi
     done
   fi

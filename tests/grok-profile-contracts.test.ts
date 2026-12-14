@@ -384,9 +384,9 @@ test('Grok runtime config stamp separates permission modes and quota parser guar
 });
 
 test('Grok audit regressions: 7-provider discovery schema, _meta+usage merge, and CONFIGURATION_ERROR classification', () => {
-  // 7 providers (including grok) must pass agentDiscoverySchema
+  // All registered providers (including grok) must pass agentDiscoverySchema
   const discoveryInput = agentDiscoverySchema.parse({ providers: [...DISCOVERY_PROVIDERS] });
-  assert.equal(discoveryInput.providers?.length, 7);
+  assert.equal(discoveryInput.providers?.length, DISCOVERY_PROVIDERS.length);
   assert.ok(discoveryInput.providers?.includes('grok'));
 
   // turn_completed.usage merged alongside prompt _meta (without _meta.usage) must NOT be dropped

@@ -30,6 +30,7 @@ export type DiscoverySourceApp =
   | 'minimax'
   | 'zcode'
   | 'grok'
+  | 'hermes'
   | 'cursor'
   | 'project'
   | 'json';
@@ -357,6 +358,7 @@ export async function discoverLocalSkills(
   const dshDir = env.DSH_HOME?.trim() || path.join(home, '.dsh');
   const minimaxDir = env.MINIMAX_DATA_DIR?.trim() || path.join(home, '.minimax');
   const grokDir = env.GROK_HOME?.trim() || path.join(home, '.grok');
+  const hermesDir = env.HERMES_HOME?.trim() || path.join(home, '.hermes');
 
   const roots: Array<{ dir: string; app: DiscoverySourceApp; label: string }> = [
     { dir: path.join(home, '.agents', 'skills'), app: 'agents', label: '~/.agents/skills' },
@@ -370,6 +372,7 @@ export async function discoverLocalSkills(
     { dir: path.join(home, '.zcode', 'cli', 'skills'), app: 'zcode', label: 'ZCode' },
     { dir: path.join(home, '.zcode', 'skills'), app: 'zcode', label: 'ZCode' },
     { dir: path.join(grokDir, 'skills'), app: 'grok', label: 'Grok Build' },
+    { dir: path.join(hermesDir, 'skills'), app: 'hermes', label: 'Hermes Agent' },
   ];
 
   if (options.projectRoot) {
@@ -380,6 +383,7 @@ export async function discoverLocalSkills(
       { dir: path.join(options.projectRoot, '.minimax', 'skills'), app: 'project', label: 'Project (.minimax/skills)' },
       { dir: path.join(options.projectRoot, '.zcode', 'skills'), app: 'project', label: 'Project (.zcode/skills)' },
       { dir: path.join(options.projectRoot, '.grok', 'skills'), app: 'project', label: 'Project (.grok/skills)' },
+      { dir: path.join(options.projectRoot, '.hermes', 'skills'), app: 'project', label: 'Project (.hermes/skills)' },
     );
   }
 

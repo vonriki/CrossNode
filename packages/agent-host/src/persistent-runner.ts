@@ -27,6 +27,7 @@ import { buildAntigravityResidentCatalog } from './antigravity-model-catalog.ts'
 import { buildMinimaxResidentCatalog } from './minimax-model-catalog.ts';
 import { buildZcodeResidentCatalog } from './zcode-model-catalog.ts';
 import { buildGrokResidentCatalog } from './grok-model-catalog.ts';
+import { buildHermesResidentCatalog } from './hermes-model-catalog.ts';
 import { nativeTitleEvent } from './native-title.ts';
 import { codexConfigurationScopeSnapshot, type CodexConfigurationEvidence } from './codex-config-scope.ts';
 import type { ModelCatalog } from './model-catalog.ts';
@@ -119,7 +120,7 @@ const commandSchema = z
     id: commandIdSchema,
     input: z
       .object({
-        provider: z.enum(['dsh', 'codex', 'claude', 'antigravity', 'minimax', 'zcode', 'grok']),
+        provider: z.enum(['dsh', 'codex', 'claude', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
         executable: z.string().min(1),
         executable_args: z.array(z.string()).max(10).default([]),
         mcp_config: absolutePath,
@@ -234,7 +235,7 @@ type PreparedPrewarmValue =
   | { kind:'claude_history'; gate:RuntimeBridgeGate; close():Promise<void> }
   | {
       kind: 'session_starter';
-      provider: 'codex' | 'antigravity' | 'grok' | 'minimax' | 'zcode';
+      provider: 'codex' | 'antigravity' | 'grok' | 'minimax' | 'zcode' | 'hermes';
       starter: PreparedSessionStarter<Runtime>;
       invariant: string;
       close(): Promise<void>;
@@ -298,7 +299,7 @@ async function currentMcpOwner(request:RuntimeMcpRequest,signal:AbortSignal) {
   // reload is meant to read edited MCP configuration; ordinary turn reuse still
   // checks all configuration/requirements separately before granting tools.
   if(identity.input.provider==='codex')return identity;
-  if(identity.input.provider==='zcode'||identity.input.provider==='grok'){
+  if(identity.input.provider==='zcode'||identity.input.provider==='grok'||identity.input.provider==='hermes'){
     const snapshot=await runtimeConfigurationSnapshot(identity.input);
     if(mcpIdentity!==identity||runtime!==identity.owner||!runtime.alive||runtime.sessionId!==request.expected_native_session_id||snapshot.stamp!==identity.stamp||signal.aborted||lifetime.signal.aborted)
       return null;
@@ -574,7 +575,7 @@ async function create(
     executableArgs: input.executable_args,
     // ACP project hooks are outside the Host approval channel. Keep agy in the
     // owned runtime workspace; the selected project is accessible only by MCP.
-    cwd: input.provider === 'antigravity' || (input.provider === 'grok' && (!input.native_controls || input.native_controls.permission_mode === 'crossnode_read_only' || input.native_controls.permission_mode === 'read_only')) ? bootstrap.runtime_directory :
+    cwd: input.provider === 'antigravity' || ((input.provider === 'grok' || input.provider === 'hermes') && (!input.native_controls || input.native_controls.permission_mode === 'crossnode_read_only' || input.native_controls.permission_mode === 'read_only')) ? bootstrap.runtime_directory :
       input.native_controls ? (input.native_cwd ?? bootstrap.runtime_directory) : bootstrap.runtime_directory,
     imageOutputDir: bootstrap.runtime_directory,
     nativeControls: input.native_controls,
@@ -768,6 +769,37 @@ async function create(
     const { createGrokRuntime } = await import('./grok-runtime.ts');
     return createGrokRuntime(grokOptions);
   }
+  if (input.provider === 'hermes') {
+    if (preparing)
+      throw Object.assign(new Error('Hermes ACP prewarm is unavailable.'), { code: 'AGENT_PLATFORM_UNSUPPORTED' });
+    if (base.nativeConfig && base.nativeConfig.kind !== 'hermes')
+      throw Object.assign(new Error('Hermes requires its own native configuration reference.'), { code: 'INVALID_CONFIG' });
+    const hermesOptions = {
+      ...base,
+      nativeConfig: base.nativeConfig,
+      mcpConfig: bridgeGate.mcpConfig,
+      env: environment,
+      subagentPolicy: input.runtime?.swarm?.role === 'worker' ? ('off' as const) : input.runtime?.subagent_policy,
+      onSessionInfo: (info: { sessionId: string; title: string }) => {
+        if (activeId || !dashboardSessionId || !bootstrap.control_lease || lifetime.signal.aborted) return;
+        const title = nativeTitleEvent(info.title, info.sessionId, 'provider');
+        if (!title) return;
+        write({
+          type: 'crossnode.runtime.native_title',
+          lease: bootstrap.control_lease,
+          id: dashboardSessionId,
+          native_session_id: title.native_session_id,
+          title: title.title,
+          native_title_source: 'provider',
+        });
+      },
+    };
+    if (options?.adoptedStarter) {
+      return options.adoptedStarter.activateSession(hermesOptions);
+    }
+    const { createHermesRuntime } = await import('./hermes-runtime.ts');
+    return createHermesRuntime(hermesOptions);
+  }
   const createRuntime = preparing
     ? (await import('./claude-sdk-runtime.ts')).prepareClaudeSdkRuntime
     : (await import('./claude-runtime.ts')).createClaudeRuntime;
@@ -898,7 +930,7 @@ function startPrewarm() {
       const provider = request.input.provider;
       const cwd =
         provider === 'antigravity' ||
-        (provider === 'grok' &&
+        ((provider === 'grok' || provider === 'hermes') &&
           (!request.input.native_controls ||
             request.input.native_controls.permission_mode === 'crossnode_read_only' ||
             request.input.native_controls.permission_mode === 'read_only'))
@@ -980,6 +1012,22 @@ function startPrewarm() {
           }
           const { prepareMinimaxRuntime } = await import('./minimax-runtime.ts');
           starter = await prepareMinimaxRuntime({
+            executable: request.input.executable,
+            executableArgs: request.input.executable_args,
+            cwd,
+            env: environment,
+            nativeConfig,
+            nativeControls: request.input.native_controls,
+            signal,
+            stderr,
+          });
+        } else if (provider === 'hermes') {
+          const nativeConfig = request.input.runtime?.native_config;
+          if (nativeConfig && nativeConfig.kind !== 'hermes') {
+            throw Object.assign(new Error('Hermes requires its own native configuration reference.'), { code: 'INVALID_CONFIG' });
+          }
+          const { prepareHermesRuntime } = await import('./hermes-runtime.ts');
+          starter = await prepareHermesRuntime({
             executable: request.input.executable,
             executableArgs: request.input.executable_args,
             cwd,
@@ -1180,6 +1228,30 @@ async function execute(command: Command): Promise<void> {
       }
       seedInitializedCatalog(command.id);
     }
+    if (
+      command.input.provider === 'hermes' &&
+      event.method === 'crossnode/hermes' &&
+      (event.params?.event === 'turn_started' || event.params?.event === 'session_started')
+    ) {
+      if (
+        !command.input.control &&
+        typeof event.params.sessionId === 'string' &&
+        event.params.sessionId.length > 0 &&
+        typeof event.params.nativeInputId === 'string' &&
+        event.params.nativeInputId.length > 0
+      ) {
+        emitNative({
+          method: 'crossnode/promptAnchor',
+          params: {
+            provider: 'hermes',
+            native_session_id: event.params.sessionId,
+            message_id: event.params.nativeInputId,
+            prompt_sha256: 'sha256:' + createHash('sha256').update(command.input.prompt).digest('hex'),
+          },
+        });
+      }
+      seedInitializedCatalog(command.id);
+    }
     // An SDK spare has no session metadata before claim(). Its first confirmed
     // input anchor is a natural point to collect the now-initialized directory.
     if (event.method === 'crossnode/promptAnchor') seedInitializedCatalog(command.id);
@@ -1226,7 +1298,7 @@ async function execute(command: Command): Promise<void> {
         }
       } else if (
         !runtime && !command.input.fork && !command.input.control &&
-        (command.input.provider === 'codex' || command.input.provider === 'antigravity' || command.input.provider === 'grok' || command.input.provider === 'minimax' || command.input.provider === 'zcode')
+        (command.input.provider === 'codex' || command.input.provider === 'antigravity' || command.input.provider === 'grok' || command.input.provider === 'minimax' || command.input.provider === 'zcode' || command.input.provider === 'hermes')
       ) {
         const target=bootstrap.prewarm?.input.codex_thread;
         const parsed = runtimePrewarmInputSchema.safeParse({
@@ -1390,6 +1462,16 @@ async function execute(command: Command): Promise<void> {
           const current=await runtimeConfigurationSnapshot(catalogInput).catch(()=>null);
           if(!current||current.stamp!==stamp||runtime!==owner||!owner.alive||lifetime.signal.aborted)return null;
           return owner.nativeSession ? buildGrokResidentCatalog(owner.nativeSession) : null;
+        };
+        seedInitializedCatalog(command.id);
+        return;
+      }
+      if(command.input.provider==='hermes') {
+        catalogReader=async()=>{
+          if(runtime!==owner||!owner.alive||lifetime.signal.aborted)return null;
+          const current=await runtimeConfigurationSnapshot(catalogInput).catch(()=>null);
+          if(!current||current.stamp!==stamp||runtime!==owner||!owner.alive||lifetime.signal.aborted)return null;
+          return owner.nativeSession ? buildHermesResidentCatalog(owner.nativeSession) : null;
         };
         seedInitializedCatalog(command.id);
         return;
@@ -1585,6 +1667,28 @@ async function execute(command: Command): Promise<void> {
         });
       }
     }
+    if (command.input.provider === 'hermes' && runtime?.alive && runtime.configureTurn &&
+        !command.input.fork && runtimeStamp !== nextStamp && runtimeInferenceInvariant === nextInvariant &&
+        runtime.sessionId && command.input.resume === runtime.sessionId) {
+      catalogReader = undefined;
+      const configured = await runtime.configureTurn({
+        model: command.input.model,
+        reasoningEffort: command.input.runtime?.reasoning_effort,
+        subagentPolicy: command.input.runtime?.swarm?.role === 'worker' ? 'off' : (command.input.runtime?.subagent_policy ?? 'balanced'),
+      }, abort.signal).catch(() => false);
+      abort.signal.throwIfAborted();
+      const after = await runtimeConfigurationSnapshot(command.input);
+      if (after.stamp !== nextStamp)
+        throw Object.assign(new Error('Hermes configuration changed during inference preparation.'), { code: 'NATIVE_CONFIGURATION_CHANGED' });
+      if (configured && runtime.alive) {
+        runtimeStamp = nextStamp;
+        bindCatalog(runtime, nextStamp, 'hermes');
+        emit({
+          method: 'crossnode/runtimeDecision',
+          params: { decision: 'reconfigure', provider: 'hermes', reason: 'inference_settings_changed' },
+        });
+      }
+    }
     if (command.input.provider === 'dsh' && runtime?.alive && runtime.configureTurn &&
         !command.input.fork && runtimeStamp !== nextStamp && runtimeInferenceInvariant === nextInvariant &&
         runtime.sessionId && command.input.resume === runtime.sessionId) {
@@ -1674,6 +1778,9 @@ async function execute(command: Command): Promise<void> {
       if (command.input.provider === 'grok') {
         bindCatalog(runtime, nextStamp, 'grok');
       }
+      if (command.input.provider === 'hermes') {
+        bindCatalog(runtime, nextStamp, 'hermes');
+      }
     }
     runtimeStamp = nextStamp;
     runtimeInferenceInvariant = nextInvariant;
@@ -1696,7 +1803,7 @@ async function execute(command: Command): Promise<void> {
     } else {
       quotaReader = undefined;
     }
-    if(['claude','codex','zcode','grok'].includes(command.input.provider))mcpIdentity={owner:runtime,sessionId:command.id,input:catalogInput,stamp:nextStamp,scope:runtimeLiveScope};
+    if(['claude','codex','zcode','grok','hermes'].includes(command.input.provider))mcpIdentity={owner:runtime,sessionId:command.id,input:catalogInput,stamp:nextStamp,scope:runtimeLiveScope};
     lifetime.signal.throwIfAborted();
     if (command.input.control || command.input.mode === 'plan') {
       const caps =
@@ -1704,7 +1811,7 @@ async function execute(command: Command): Promise<void> {
           ? await runtime.capabilities()
           : runtime.capabilities;
       // ACP command announcements are asynchronous. Antigravity, MiniMax, and ZCode control methods own their preflight.
-      if (command.input.control ? !runtime.control || (command.input.provider !== 'antigravity' && command.input.provider !== 'minimax' && command.input.provider !== 'zcode' && command.input.provider !== 'grok' && !caps?.compact) : !caps?.plan)
+      if (command.input.control ? !runtime.control || (command.input.provider !== 'antigravity' && command.input.provider !== 'minimax' && command.input.provider !== 'zcode' && command.input.provider !== 'grok' && command.input.provider !== 'hermes' && !caps?.compact) : !caps?.plan)
         throw Object.assign(
           new Error('This installed Agent version does not expose the requested session control.'),
           { code: 'SESSION_CONTROL_UNSUPPORTED' },
@@ -1713,7 +1820,7 @@ async function execute(command: Command): Promise<void> {
     // Claude confirms the actual stdin boundary after image/permission preflight.
     // Other adapters retain their conservative delivery accounting until they
     // expose the same boundary; no accepted user prompt is automatically replayed.
-    submitted = !['claude', 'codex', 'antigravity', 'minimax', 'zcode', 'grok'].includes(command.input.provider);
+    submitted = !['claude', 'codex', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'].includes(command.input.provider);
     // Ensure a reused resident CLI has observed the refreshed MCP tool catalog
     // before admitting the next prompt (bounded by a short timeout fallback).
     if (reusedRuntime && !command.input.control && command.input.provider !== 'codex') {
@@ -1891,7 +1998,7 @@ const commandChanges = new RuntimeDirectorySignal(bootstrap.runtime_directory, [
 write({
   type: 'crossnode.runtime.ready',
   ...(bootstrap.protocol_version === 3
-    ? { protocol_version: 3, control_lease: bootstrap.control_lease, model_catalog: true, claude_live_settings: true, codex_live_settings:true, codex_thread_title: true, antigravity_live_settings: true, minimax_live_settings: true, zcode_live_settings: true, grok_live_settings: true, native_interrupt: true, native_mcp:true, native_metadata:true, claude_prewarm:true, runtime_prewarm:true, claude_initial_context:true, idle_retirement:true, idle_touch:!!bootstrap.durable, catalog_hint:true, image_refs:!!turnImages, quota_read: true }
+    ? { protocol_version: 3, control_lease: bootstrap.control_lease, model_catalog: true, claude_live_settings: true, codex_live_settings:true, codex_thread_title: true, antigravity_live_settings: true, minimax_live_settings: true, zcode_live_settings: true, grok_live_settings: true, hermes_live_settings: true, native_interrupt: true, native_mcp:true, native_metadata:true, claude_prewarm:true, runtime_prewarm:true, claude_initial_context:true, idle_retirement:true, idle_touch:!!bootstrap.durable, catalog_hint:true, image_refs:!!turnImages, quota_read: true }
     : {}),
 });
 controls?.start();

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { acpSelectIncludes } from '../packages/agent-host/src/acp-config-options.ts';
 import { antigravityModels } from '../packages/agent-host/src/antigravity-model-catalog.ts';
 import { grokModels } from '../packages/agent-host/src/grok-model-catalog.ts';
+import { hermesModels } from '../packages/agent-host/src/hermes-model-catalog.ts';
 import { minimaxModels } from '../packages/agent-host/src/minimax-model-catalog.ts';
 import { modelCatalogSchema } from '../packages/agent-host/src/model-catalog.ts';
 
@@ -11,7 +12,7 @@ const group = (group: string, ...values: string[]) => ({
 });
 
 for (const [provider, project] of [
-  ['antigravity', antigravityModels], ['minimax', minimaxModels], ['grok', grokModels],
+  ['antigravity', antigravityModels], ['minimax', minimaxModels], ['grok', grokModels], ['hermes', hermesModels],
 ] as const) test(provider + ' projects ACP select groups in source order without exposing group names as choices', () => {
   const model = { id: 'model', category: 'model', type: 'select', currentValue: 'beta',
     options: [group('first', 'alpha'), group('second', 'beta', 'gamma')] };

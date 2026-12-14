@@ -135,7 +135,7 @@ export const dashboardUsageSchema = z.object({
 /** Numerical telemetry, transported separately from prompts and tool results. */
 export const dashboardUpdateSchema = z.object({
   version: z.literal(1),
-  provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']),
+  provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
   observed_at: timestamp,
   native_session_id: z.string().max(200).optional(),
   model: z.string().max(200).optional(),

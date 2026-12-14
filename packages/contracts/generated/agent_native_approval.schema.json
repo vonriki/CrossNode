@@ -16,7 +16,8 @@
         "antigravity",
         "minimax",
         "zcode",
-        "grok"
+        "grok",
+        "hermes"
       ]
     },
     "native_tool": {

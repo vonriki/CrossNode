@@ -1773,7 +1773,8 @@
                   "antigravity",
                   "minimax",
                   "zcode",
-                  "grok"
+                  "grok",
+                  "hermes"
                 ]
               },
               "model": {
@@ -4423,7 +4424,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -5338,7 +5340,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -6234,7 +6237,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -7021,7 +7025,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -7484,7 +7489,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -8026,7 +8032,8 @@
                             "antigravity",
                             "minimax",
                             "zcode",
-                            "grok"
+                            "grok",
+                            "hermes"
                           ]
                         },
                         "permission_mode": {
@@ -8918,7 +8925,8 @@
                         "dsh",
                         "minimax",
                         "zcode",
-                        "grok"
+                        "grok",
+                        "hermes"
                       ]
                     },
                     "node_id": {
@@ -9090,7 +9098,8 @@
                         "dsh",
                         "minimax",
                         "zcode",
-                        "grok"
+                        "grok",
+                        "hermes"
                       ]
                     },
                     "node_id": {
@@ -10959,6 +10968,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 1024
+                  },
+                  "remote_hermes": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
                   }
                 },
                 "required": [
@@ -11231,6 +11245,11 @@
                         "maxLength": 1024
                       },
                       "remote_grok": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "remote_hermes": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 1024
@@ -11895,7 +11914,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       }
                     },
@@ -11929,7 +11949,7 @@
                 ]
               },
               "providers": {
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -11940,7 +11960,8 @@
                     "antigravity",
                     "minimax",
                     "zcode",
-                    "grok"
+                    "grok",
+                    "hermes"
                   ]
                 }
               }
@@ -12154,10 +12175,11 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ],
                         "minItems": 1,
-                        "maxItems": 7,
+                        "maxItems": 8,
                         "type": "array",
                         "items": {
                           "type": "string",
@@ -12168,7 +12190,8 @@
                             "antigravity",
                             "minimax",
                             "zcode",
-                            "grok"
+                            "grok",
+                            "hermes"
                           ]
                         }
                       },
@@ -12539,10 +12562,11 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ],
                             "minItems": 1,
-                            "maxItems": 7,
+                            "maxItems": 8,
                             "type": "array",
                             "items": {
                               "type": "string",
@@ -12553,7 +12577,8 @@
                                 "antigravity",
                                 "minimax",
                                 "zcode",
-                                "grok"
+                                "grok",
+                                "hermes"
                               ]
                             }
                           },
@@ -12905,7 +12930,8 @@
                   "antigravity",
                   "minimax",
                   "zcode",
-                  "grok"
+                  "grok",
+                  "hermes"
                 ]
               },
               "extension_ids": {
@@ -13041,7 +13067,7 @@
                   },
                   "providers": {
                     "default": [],
-                    "maxItems": 7,
+                    "maxItems": 8,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -13052,7 +13078,8 @@
                         "antigravity",
                         "minimax",
                         "zcode",
-                        "grok"
+                        "grok",
+                        "hermes"
                       ]
                     }
                   }
@@ -13201,7 +13228,7 @@
                   },
                   "providers": {
                     "default": [],
-                    "maxItems": 7,
+                    "maxItems": 8,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -13212,7 +13239,8 @@
                         "antigravity",
                         "minimax",
                         "zcode",
-                        "grok"
+                        "grok",
+                        "hermes"
                       ]
                     }
                   },
@@ -13262,7 +13290,7 @@
                 "pattern": "^[a-zA-Z0-9_-]{1,100}$"
               },
               "providers": {
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -13273,7 +13301,8 @@
                     "antigravity",
                     "minimax",
                     "zcode",
-                    "grok"
+                    "grok",
+                    "hermes"
                   ]
                 }
               }
@@ -13566,7 +13595,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       }
                     },
@@ -13807,7 +13837,8 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ]
                           }
                         },
@@ -14526,6 +14557,7 @@
                           "minimax",
                           "zcode",
                           "grok",
+                          "hermes",
                           "default"
                         ]
                       },
@@ -15334,7 +15366,8 @@
                   "antigravity",
                   "minimax",
                   "zcode",
-                  "grok"
+                  "grok",
+                  "hermes"
                 ]
               },
               "executable": {
@@ -15541,6 +15574,25 @@
                     "properties": {
                       "kind": {
                         "type": "string",
+                        "const": "hermes"
+                      },
+                      "hermes_home": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
                         "const": "dsh"
                       },
                       "provider_file": {
@@ -15676,7 +15728,7 @@
             "properties": {
               "providers": {
                 "minItems": 1,
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -15687,7 +15739,8 @@
                     "antigravity",
                     "minimax",
                     "zcode",
-                    "grok"
+                    "grok",
+                    "hermes"
                   ]
                 }
               },
@@ -15745,7 +15798,7 @@
             "properties": {
               "providers": {
                 "minItems": 1,
-                "maxItems": 7,
+                "maxItems": 8,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -15756,7 +15809,8 @@
                     "antigravity",
                     "minimax",
                     "zcode",
-                    "grok"
+                    "grok",
+                    "hermes"
                   ]
                 }
               },
@@ -15910,7 +15964,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -16101,6 +16156,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -16271,7 +16345,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -16462,6 +16537,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -16622,7 +16716,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -16813,6 +16908,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -16978,7 +17092,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -17169,6 +17284,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -17406,7 +17540,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -17597,6 +17732,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -17814,7 +17968,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -18005,6 +18160,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -18571,7 +18745,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "executable": {
@@ -18762,6 +18937,25 @@
                             "const": "grok"
                           },
                           "grok_home": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096,
+                            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "hermes"
+                          },
+                          "hermes_home": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 4096,
@@ -22505,6 +22699,11 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024
+              },
+              "remote_hermes": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
               }
             },
             "required": [
@@ -22619,6 +22818,11 @@
                 "maxLength": 1024
               },
               "remote_grok": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "remote_hermes": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024
@@ -23198,7 +23402,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -23302,7 +23507,8 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ]
                           },
                           "permission_mode": {
@@ -23415,7 +23621,8 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ]
                           },
                           "permission_mode": {
@@ -23815,7 +24022,8 @@
                       "antigravity",
                       "minimax",
                       "zcode",
-                      "grok"
+                      "grok",
+                      "hermes"
                     ]
                   },
                   "prompt": {
@@ -23845,7 +24053,8 @@
                           "antigravity",
                           "minimax",
                           "zcode",
-                          "grok"
+                          "grok",
+                          "hermes"
                         ]
                       },
                       "permission_mode": {
@@ -23949,7 +24158,8 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ]
                           },
                           "permission_mode": {
@@ -24062,7 +24272,8 @@
                               "antigravity",
                               "minimax",
                               "zcode",
-                              "grok"
+                              "grok",
+                              "hermes"
                             ]
                           },
                           "permission_mode": {

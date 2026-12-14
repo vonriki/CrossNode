@@ -8,7 +8,7 @@ import { Icon } from './ui-icons.tsx';
 import { ProviderMark } from './ui-provider-mark.tsx';
 import './styles-extensions.css';
 
-export const AGENT_PROVIDERS = ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok'] as const;
+export const AGENT_PROVIDERS = ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'] as const;
 export type AgentProviderId = (typeof AGENT_PROVIDERS)[number];
 
 type ExtensionRecord = Data<'extensions.list'>[number];

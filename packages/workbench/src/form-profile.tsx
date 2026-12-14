@@ -50,6 +50,7 @@ interface Draft {
   minimax_profile: string;
   zcode_data_dir: string;
   grok_home: string;
+  hermes_home: string;
   dsh_source: "home" | "file";
   dsh_provider_file: string;
   dsh_native_home: string;
@@ -117,6 +118,7 @@ function fromProfile(p: Profile | InitialProfile | null): Draft {
     minimax_profile: native?.kind === "minimax" ? (native.profile ?? "") : "",
     zcode_data_dir: native?.kind === "zcode" ? (native.data_dir ?? "") : "",
     grok_home: native?.kind === "grok" ? (native.grok_home ?? "") : "",
+    hermes_home: native?.kind === "hermes" ? (native.hermes_home ?? "") : "",
     dsh_source: native?.kind === "dsh" && native.provider_file ? "file" : "home",
     dsh_provider_file:
       native?.kind === "dsh" ? (native.provider_file ?? "") : "",
@@ -208,6 +210,10 @@ function configProblems(d: Draft): string[] {
       if (d.grok_home && !isAbsolutePath(d.grok_home))
         out.push(agentT('GROK_HOME 目录须为绝对路径', 'GROK_HOME directory must be an absolute path'));
     }
+    if (d.provider === 'hermes') {
+      if (d.hermes_home && !isAbsolutePath(d.hermes_home))
+        out.push(agentT('HERMES_HOME 目录须为绝对路径', 'HERMES_HOME directory must be an absolute path'));
+    }
     if (d.provider === "codex") {
       if (!d.codex_home && !d.codex_profile)
         out.push(agentT("Codex 原生配置至少指定目录或配置名", "Specify a Codex configuration directory or profile name"));
@@ -247,6 +253,8 @@ function configProblems(d: Draft): string[] {
     out.push(agentT("MiniMax 不支持联网搜索", "MiniMax does not support web search"));
   if (d.provider === "zcode" && d.web_search !== "disabled")
     out.push(agentT("ZCode 不支持联网搜索", "ZCode does not support web search"));
+  if (d.provider === "hermes" && d.web_search !== "disabled")
+    out.push(agentT("Hermes Agent 不支持联网搜索", "Hermes Agent does not support web search"));
   return out;
 }
 
@@ -292,6 +300,9 @@ function toProfile(d: Draft): Params<"agent_profiles.create"> {
           } : d.provider === 'grok' ? {
             kind: 'grok' as const,
             ...(d.grok_home.trim() ? { grok_home: d.grok_home.trim() } : {}),
+          } : d.provider === 'hermes' ? {
+            kind: 'hermes' as const,
+            ...(d.hermes_home.trim() ? { hermes_home: d.hermes_home.trim() } : {}),
           } : {
             kind: "dsh" as const,
             ...(d.dsh_source === "home"
@@ -453,7 +464,7 @@ function AdvancedProfileEditor({
     ...base,
     provider,
     web_search:
-      provider === "dsh" || provider === 'minimax' || provider === 'zcode'
+      provider === "dsh" || provider === 'minimax' || provider === 'zcode' || provider === 'hermes'
         ? "disabled"
         : (provider === "claude" || provider === 'antigravity' || provider === 'grok') && base.web_search === "cached"
           ? "disabled"
@@ -637,7 +648,7 @@ function AdvancedProfileEditor({
               className="input mono"
               style={{ minWidth: 0, flex: 1 }}
               {...text("executable")}
-              placeholder={remote ? agentT("留空继承节点路径", "Leave blank to inherit the node path") : agentT("选择 Agent 程序", "Choose Agent program")}
+              placeholder={remote ? agentT("留空继承节点路径", "Leave blank to inherit the node path") : draft.provider === 'hermes' ? 'hermes' : agentT("选择 Agent 程序", "Choose Agent program")}
             />
             {!remote && (
               <Button
@@ -661,11 +672,14 @@ function AdvancedProfileEditor({
             )}
           </div>
         </Field>
-        <Field label={agentT("联网搜索", "Web search")}>
+        <Field
+          label={agentT("联网搜索", "Web search")}
+          hint={draft.provider === 'hermes' ? agentT("Hermes Agent 暂不支持托管联网搜索", "Managed web search is disabled for Hermes Agent") : undefined}
+        >
           <Select
             className="select"
             value={draft.web_search}
-            disabled={draft.provider === "dsh" || draft.provider === 'minimax' || draft.provider === 'zcode'}
+            disabled={draft.provider === "dsh" || draft.provider === 'minimax' || draft.provider === 'zcode' || draft.provider === 'hermes'}
             onChange={(e) => set("web_search", e.target.value as WebSearch)}
           >
             <option value="disabled">{agentT("关闭", "Off")}</option>
@@ -779,6 +793,10 @@ function AdvancedProfileEditor({
             ) : draft.provider === 'grok' ? (
               <Field label={agentT('GROK_HOME 目录（可选）', 'GROK_HOME directory (optional)')} hint={agentT('留空沿用系统的 GROK_HOME 或 ~/.grok', 'Leave blank to use GROK_HOME or ~/.grok')}>
                 <input className="input mono" {...text('grok_home')} />
+              </Field>
+            ) : draft.provider === 'hermes' ? (
+              <Field label={agentT('HERMES_HOME 目录（可选）', 'HERMES_HOME directory (optional)')} hint={agentT('留空沿用系统的 HERMES_HOME 或 ~/.hermes', 'Leave blank to use HERMES_HOME or ~/.hermes')}>
+                <input className="input mono" {...text('hermes_home')} placeholder="~/.hermes" />
               </Field>
             ) : (
               <>

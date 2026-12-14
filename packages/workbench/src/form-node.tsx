@@ -25,6 +25,7 @@ export interface NodeDraft {
   remote_minimax: string;
   remote_zcode: string;
   remote_grok: string;
+  remote_hermes: string;
 }
 
 export const IDENTITY_FIELDS: Array<keyof NodeDraft> = ['host', 'port', 'username', 'host_key_sha256', 'execution_user'];
@@ -48,6 +49,7 @@ export function emptyNode(): NodeDraft {
     remote_minimax: '',
     remote_zcode: '',
     remote_grok: '',
+    remote_hermes: '',
   };
 }
 
@@ -71,6 +73,7 @@ export function nodeDraftFrom(node: Partial<NodeRecord> & Record<string, unknown
     remote_minimax: s(node.remote_minimax),
     remote_zcode: s(node.remote_zcode),
     remote_grok: s(node.remote_grok),
+    remote_hermes: s(node.remote_hermes),
   };
 }
 
@@ -99,6 +102,7 @@ export function nodeProblems(d: NodeDraft, withId = true) {
     [agentT("MiniMax 路径", "MiniMax path"), d.remote_minimax, false],
     [agentT("ZCode 路径", "ZCode path"), d.remote_zcode, false],
     [agentT("Grok 路径", "Grok path"), d.remote_grok, false],
+    [agentT("Hermes 路径", "Hermes path"), d.remote_hermes, false],
   ] as const)
     if ((required || value) && !remoteOk(value, d.remote_platform)) out.push(label + agentT("必须是远端主机上的有效绝对路径", " must be a valid absolute path on the remote host"));
   return out;
@@ -124,6 +128,7 @@ export function nodeConfig(d: NodeDraft) {
     ...(d.remote_minimax.trim() ? { remote_minimax: remotePath(d.remote_minimax) } : {}),
     ...(d.remote_zcode.trim() ? { remote_zcode: remotePath(d.remote_zcode) } : {}),
     ...(d.remote_grok.trim() ? { remote_grok: remotePath(d.remote_grok) } : {}),
+    ...(d.remote_hermes.trim() ? { remote_hermes: remotePath(d.remote_hermes) } : {}),
   };
 }
 
@@ -280,6 +285,9 @@ export function NodeFields({
         </Field>
         <Field label={agentT("Grok（可选）", "Grok (optional)")}>
           <input className="input mono" value={draft.remote_grok} onChange={set('remote_grok')} />
+        </Field>
+        <Field label={agentT("Hermes（可选）", "Hermes (optional)")}>
+          <input className="input mono" value={draft.remote_hermes} onChange={set('remote_hermes')} />
         </Field>
       </div>
     </div>

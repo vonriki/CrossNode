@@ -24,6 +24,7 @@ import { startSessionDeadline } from './session-time-limit.ts';
 import { canonicalAgentTestResponse } from './agent-test-diagnostics.ts';
 import { classifyZcodeRpcError, classifyZcodeText } from './zcode-diagnostics.ts';
 import { classifyGrokRpcError, classifyGrokText } from './grok-diagnostics.ts';
+import { classifyHermesRpcError, classifyHermesText } from './hermes-diagnostics.ts';
 
 const markerName = 'agent-test-tools.log';
 const record = (v: unknown): v is Record<string, any> =>
@@ -120,6 +121,13 @@ function errorCategory(hints: string, provider?: string): string | null {
     if (grok === 'AUTHENTICATION_REQUIRED') return 'AUTHENTICATION_REQUIRED';
     if (grok === 'NETWORK_UNREACHABLE') return 'NETWORK_UNAVAILABLE';
     if (grok === 'CONFIGURATION_ERROR') return 'INVALID_CONFIG';
+  }
+  if (provider === 'hermes') {
+    const hermes = classifyHermesText(hints);
+    if (hermes === 'HERMES_RATE_LIMITED') return 'RATE_LIMITED';
+    if (hermes === 'AUTHENTICATION_REQUIRED') return 'AUTHENTICATION_REQUIRED';
+    if (hermes === 'NETWORK_UNREACHABLE') return 'NETWORK_UNAVAILABLE';
+    if (hermes === 'CONFIGURATION_ERROR') return 'INVALID_CONFIG';
   }
   if (
     provider === 'codex' &&
@@ -579,6 +587,47 @@ async function testAgent(input: TestInput) {
         } finally {
           await runtime.close().catch(() => {});
         }
+      } else if (input.profile.provider === 'hermes') {
+        const { createHermesRuntime } = await import('./hermes-runtime.ts');
+        const runtime = await createHermesRuntime({
+          executable: input.profile.executable,
+          executableArgs: input.profile.executable_args,
+          cwd: directory,
+          env: environment,
+          nativeConfig: input.profile.native_config?.kind === 'hermes' ? input.profile.native_config : undefined,
+          nativeControls: { provider: 'hermes', permission_mode: 'read_only' },
+          model: input.profile.model,
+          reasoningEffort: input.profile.reasoning_effort,
+          nativeApproval: async () => {
+            toolAttempt();
+            return { behavior: 'deny', message: 'Connection tests cannot use tools.' };
+          },
+          signal: abort.signal,
+          stderr: (chunk) => hint(chunk.toString('utf8')),
+        });
+        try {
+          const result = await runtime.prompt({
+            prompt,
+            nativeControls: { provider: 'hermes', permission_mode: 'read_only' },
+            nativeApproval: async () => {
+              toolAttempt();
+              return { behavior: 'deny', message: 'Connection tests cannot use tools.' };
+            },
+            signal: abort.signal,
+            onSubmissionStarted: calling,
+            emit: (event) => {
+              if (event.method !== 'session/update' || !record(event.params) || !record(event.params.update)) return;
+              const update = event.params.update;
+              if (update.sessionUpdate === 'agent_message_chunk' && record(update.content) && update.content.type === 'text')
+                addText(update.content.text);
+              if (update.sessionUpdate === 'tool_call') toolAttempt();
+            },
+          });
+          normalFinish = result.status === 'completed';
+          exitCode = normalFinish ? 0 : 1;
+        } finally {
+          await runtime.close().catch(() => {});
+        }
       } else {
         if (!input.profile.dsh) throw new Error('INVALID_CONFIG');
         const result = await runDsh({
@@ -619,6 +668,7 @@ async function testAgent(input: TestInput) {
     const code = record(error) ? error.code : undefined;
     const zcodeRpc = input.profile.provider === 'zcode' ? classifyZcodeRpcError(error) : null;
     const grokRpc = input.profile.provider === 'grok' ? classifyGrokRpcError(error) : null;
+    const hermesRpc = input.profile.provider === 'hermes' ? classifyHermesRpcError(error) : null;
     failure =
       typeof code === 'string' &&
       new Set([
@@ -642,20 +692,21 @@ async function testAgent(input: TestInput) {
         'MINIMAX_MODELS_UNAVAILABLE',
         'ZCODE_RATE_LIMITED',
         'GROK_RATE_LIMITED',
+        'HERMES_RATE_LIMITED',
         'CONFIGURATION_ERROR',
       ]).has(code)
-        ? code === 'ZCODE_RATE_LIMITED' || code === 'GROK_RATE_LIMITED'
+        ? code === 'ZCODE_RATE_LIMITED' || code === 'GROK_RATE_LIMITED' || code === 'HERMES_RATE_LIMITED'
           ? 'RATE_LIMITED'
           : code === 'CONFIGURATION_ERROR'
             ? 'INVALID_CONFIG'
             : code
-        : zcodeRpc === 'ZCODE_RATE_LIMITED' || grokRpc === 'GROK_RATE_LIMITED'
+        : zcodeRpc === 'ZCODE_RATE_LIMITED' || grokRpc === 'GROK_RATE_LIMITED' || hermesRpc === 'HERMES_RATE_LIMITED'
           ? 'RATE_LIMITED'
-          : zcodeRpc === 'AUTHENTICATION_REQUIRED' || grokRpc === 'AUTHENTICATION_REQUIRED'
+          : zcodeRpc === 'AUTHENTICATION_REQUIRED' || grokRpc === 'AUTHENTICATION_REQUIRED' || hermesRpc === 'AUTHENTICATION_REQUIRED'
             ? 'AUTHENTICATION_REQUIRED'
-            : zcodeRpc === 'NETWORK_UNREACHABLE' || grokRpc === 'NETWORK_UNREACHABLE'
+            : zcodeRpc === 'NETWORK_UNREACHABLE' || grokRpc === 'NETWORK_UNREACHABLE' || hermesRpc === 'NETWORK_UNREACHABLE'
               ? 'NETWORK_UNAVAILABLE'
-              : zcodeRpc === 'CONFIGURATION_ERROR' || grokRpc === 'CONFIGURATION_ERROR'
+              : zcodeRpc === 'CONFIGURATION_ERROR' || grokRpc === 'CONFIGURATION_ERROR' || hermesRpc === 'CONFIGURATION_ERROR'
                 ? 'INVALID_CONFIG'
                 : (errorCategory(errorHints, input.profile.provider) ?? 'AGENT_TEST_FAILED');
   } finally {

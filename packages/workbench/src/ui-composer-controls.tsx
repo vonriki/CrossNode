@@ -310,6 +310,8 @@ export function ModelMenu({
     minimax: "MiniMax",
     zcode: "ZCode",
     grok: "Grok",
+    hermes: "Hermes Agent",
+    nous: "Nous Research",
     xai: "xAI",
     opencodego: "OpenCode Go",
   };
@@ -328,7 +330,9 @@ export function ModelMenu({
                 ? "ZCode"
                 : profile.provider === "grok"
                   ? "Grok"
-                  : "Agent"));
+                  : profile.provider === "hermes"
+                    ? "Hermes Agent"
+                    : "Agent"));
 
   const groups = useMemo(() => {
     const groups = new Map<string, MenuItem[]>();

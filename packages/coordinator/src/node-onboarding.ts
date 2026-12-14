@@ -177,7 +177,7 @@ export type OnboardingRuntimePreparation = {
 const digest = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const psQuote = (value: string) => "'" + value.replaceAll("'", "''") + "'";
 export const windowsInspectionCommand = () => windowsPowerShell(`$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; $homePath = $HOME.Replace('\\','/');
-$items=@{}; foreach ($name in @('node','claude','codex','dsh','deepseek-harness','mcode','zcode','grok')) { $entry=Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; if ($entry) { $items[$name]=$entry.Source.Replace('\\','/') } }; if (-not $items.ContainsKey('zcode')) { foreach ($cand in @('D:\\zcode\\zcode.cmd', (Join-Path $env:LOCALAPPDATA 'Programs\\ZCode\\resources\\glm\\zcode.cjs'), (Join-Path $HOME '.zcode\\runtime\\bin\\zcode.mjs'))) { if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $items['zcode']=$cand.Replace('\\','/'); break } } }; if (-not $items.ContainsKey('grok')) { foreach ($cand in @('D:\\GrokCLI\\bin\\grok.exe', (Join-Path $HOME '.grok\\bin\\grok.exe'))) { if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $items['grok']=$cand.Replace('\\','/'); break } } }
+$items=@{}; foreach ($name in @('node','claude','codex','dsh','deepseek-harness','mcode','zcode','grok','hermes','hermes-acp')) { $entry=Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1; if ($entry) { $items[$name]=$entry.Source.Replace('\\','/') } }; if (-not $items.ContainsKey('zcode')) { foreach ($cand in @('D:\\zcode\\zcode.cmd', (Join-Path $env:LOCALAPPDATA 'Programs\\ZCode\\resources\\glm\\zcode.cjs'), (Join-Path $HOME '.zcode\\runtime\\bin\\zcode.mjs'))) { if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $items['zcode']=$cand.Replace('\\','/'); break } } }; if (-not $items.ContainsKey('grok')) { foreach ($cand in @('D:\\GrokCLI\\bin\\grok.exe', (Join-Path $HOME '.grok\\bin\\grok.exe'))) { if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $items['grok']=$cand.Replace('\\','/'); break } } }; if (-not $items.ContainsKey('hermes')) { foreach ($cand in @((Join-Path $HOME '.local\\bin\\hermes.exe'), (Join-Path $HOME '.hermes\\hermes-agent\\.venv\\Scripts\\hermes.exe'), (Join-Path $HOME '.hermes\\bin\\hermes.exe'))) { if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $items['hermes']=$cand.Replace('\\','/'); break } } }
 @{platform='Windows';architecture=$env:PROCESSOR_ARCHITECTURE;user=$env:USERNAME;home=$homePath;executables=$items} | ConvertTo-Json -Compress`);
 export function parseWindowsInspection(output: string): RemoteInspection {
   let data: any;
@@ -186,8 +186,8 @@ export function parseWindowsInspection(output: string): RemoteInspection {
   if (data?.platform !== 'Windows' || typeof data.user !== 'string' || !data.user || !validPath(data.home) || !data.executables || typeof data.executables !== 'object')
     fail('INVALID_REMOTE_INSPECTION', 'Invalid Windows inspection fields.');
   const executables: Record<string, string> = {};
-  for (const name of ['node', 'claude', 'codex', 'dsh', 'deepseek-harness', 'mcode', 'zcode', 'grok']) {
-    const allowedExt = name === 'mcode' ? /\.(?:exe|cmd)$/i : name === 'zcode' ? /\.(?:exe|cmd|cjs|mjs)$/i : /\.exe$/i;
+  for (const name of ['node', 'claude', 'codex', 'dsh', 'deepseek-harness', 'mcode', 'zcode', 'grok', 'hermes', 'hermes-acp']) {
+    const allowedExt = name === 'mcode' ? /\.(?:exe|cmd)$/i : name === 'zcode' ? /\.(?:exe|cmd|cjs|mjs)$/i : (name === 'hermes' || name === 'hermes-acp') ? /\.(?:exe|cmd|bat)$/i : /\.exe$/i;
     if (validPath(data.executables[name]) && allowedExt.test(data.executables[name])) executables[name] = data.executables[name];
   }
   return { platform: 'Windows', architecture: String(data.architecture ?? 'unknown'), execution_user: data.user, home: data.home, libc: '', executables };
@@ -867,6 +867,9 @@ export class NodeOnboarding {
         : {}),
       ...((inspection.executables.grok ?? prior?.remote_grok)
         ? { remote_grok: inspection.executables.grok ?? prior?.remote_grok }
+        : {}),
+      ...((inspection.executables.hermes ?? inspection.executables['hermes-acp'] ?? prior?.remote_hermes)
+        ? { remote_hermes: inspection.executables.hermes ?? inspection.executables['hermes-acp'] ?? prior?.remote_hermes }
         : {}),
     });
     if(plan.action==='reuse')await this.prepareRuntime(live);

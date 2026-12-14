@@ -1881,6 +1881,11 @@ body {
   --cmd-ink: #1d1f23;
   --cmd-grad: linear-gradient(100deg, #000000 0%, #2b2e33 50%, #8b9099 100%);
 }
+/* Hermes: warm Hellenic gold into deep amber-bronze. */
+.chat-composer[data-provider='hermes'] {
+  --cmd-ink: #9b6516;
+  --cmd-grad: linear-gradient(100deg, #d99b38 0%, #c58724 55%, #9b6516 100%);
+}
 
 :root[data-theme='dark'],
 :root[data-theme='dark'] .chat-composer[data-provider='antigravity'] {
@@ -1907,6 +1912,10 @@ body {
   --cmd-ink: #e8e9ec;
   --cmd-grad: linear-gradient(100deg, #ffffff 0%, #d5d8dd 50%, #9aa0a6 100%);
 }
+:root[data-theme='dark'] .chat-composer[data-provider='hermes'] {
+  --cmd-ink: #eab85c;
+  --cmd-grad: linear-gradient(100deg, #fae5ad 0%, #eab85c 52%, #c58724 100%);
+}
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] .chat-composer[data-provider='minimax'] {
     --cmd-ink: #ff6b98;
@@ -1915,6 +1924,10 @@ body {
   :root[data-theme='auto'] .chat-composer[data-provider='grok'] {
     --cmd-ink: #e8e9ec;
     --cmd-grad: linear-gradient(100deg, #ffffff 0%, #d5d8dd 50%, #9aa0a6 100%);
+  }
+  :root[data-theme='auto'] .chat-composer[data-provider='hermes'] {
+    --cmd-ink: #eab85c;
+    --cmd-grad: linear-gradient(100deg, #fae5ad 0%, #eab85c 52%, #c58724 100%);
   }
 }
 

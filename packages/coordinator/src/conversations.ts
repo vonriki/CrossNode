@@ -4819,7 +4819,7 @@ export class Conversations {
     const provider = this.profile(row)?.provider;
     if (row.deleted_at || row.archived_at || row.title_source === 'manual' ||
         session?.status !== 'succeeded' || !session.native_session_id ||
-        this.pathRows(conversationId).at(-1)?.id !== sessionId || (provider !== 'claude' && provider !== 'codex' && provider !== 'minimax' && provider !== 'zcode' && provider !== 'grok')) return;
+        this.pathRows(conversationId).at(-1)?.id !== sessionId || (provider !== 'claude' && provider !== 'codex' && provider !== 'minimax' && provider !== 'zcode' && provider !== 'grok' && provider !== 'hermes')) return;
     const job = { sessionId, nativeId: session.native_session_id, revision: Number(row.revision),
       attempts: 0, retry: row.title_source !== 'native' };
     // Keep the exhausted decision until a new turn, so duplicate completion
@@ -4865,7 +4865,7 @@ export class Conversations {
     const session = this.session(sessionId);
     if (session?.status !== 'succeeded' || !session.native_session_id) return;
     const profile = this.profile(row);
-    if (!profile || profile.archived_at || (profile.provider !== 'claude' && profile.provider !== 'codex' && profile.provider !== 'minimax' && profile.provider !== 'zcode' && profile.provider !== 'grok')) return;
+    if (!profile || profile.archived_at || (profile.provider !== 'claude' && profile.provider !== 'codex' && profile.provider !== 'minimax' && profile.provider !== 'zcode' && profile.provider !== 'grok' && profile.provider !== 'hermes')) return;
     if (latest.native_title && latest.native_title_session_id === session.native_session_id) return true;
     this.nativeTitleInFlight.add(conversationId);
     const observation: {version: number; conversation_id: string; native_lookup: string; native_read_ms?: number;

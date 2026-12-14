@@ -5,6 +5,7 @@ import {
   CODEX_SPINNER_VERBS,
   DSH_SPINNER_VERBS,
   GROK_SPINNER_VERBS,
+  HERMES_SPINNER_VERBS,
   MINIMAX_SPINNER_VERBS,
   resolveProviderSpinnerText,
   spinnerShape,
@@ -251,7 +252,7 @@ function GrokOrbitGlyph({ shape, reducedMotion }: { shape: SpinnerShape; reduced
   );
 }
 
-function SpinnerLine({ provider, glyph, text, meta }: { provider: 'codex' | 'dsh' | 'minimax' | 'grok'; glyph: ReactNode; text: string; meta: string | null }) {
+function SpinnerLine({ provider, glyph, text, meta }: { provider: 'codex' | 'dsh' | 'minimax' | 'grok' | 'hermes'; glyph: ReactNode; text: string; meta: string | null }) {
   return (
     <div className="pv-spinner" data-provider={provider} role="status" aria-live="polite">
       {glyph}
@@ -311,6 +312,28 @@ export function GrokLiveSpinner({ seed, startedAt, tokens, activity, hideElapsed
   );
 }
 
+/** Hermes: twin golden wings flanking a central caduceus staff with an orbiting messenger arc. */
+function HermesWingGlyph({ shape, reducedMotion }: { shape: SpinnerShape; reducedMotion: boolean }) {
+  return (
+    <svg
+      className="pv-hermes-wing"
+      data-shape={shape}
+      data-reduced={reducedMotion ? '1' : undefined}
+      width="22"
+      height="20"
+      viewBox="0 0 22 20"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle className="pv-hm-track" cx="11" cy="10" r="7.4" />
+      <circle className="pv-hm-arc" cx="11" cy="10" r="7.4" pathLength={100} transform="rotate(-90 11 10)" />
+      <path className="pv-hm-staff" d="M11 3.6V16.4" />
+      <path className="pv-hm-wing-l" d="M2.2 6.8C4.8 7.1 7.2 8.2 8.8 10L4.4 11.4L2.2 6.8Z" />
+      <path className="pv-hm-wing-r" d="M19.8 6.8C17.2 7.1 14.8 8.2 13.2 10L17.6 11.4L19.8 6.8Z" />
+    </svg>
+  );
+}
+
 export function MinimaxLiveSpinner({ seed, startedAt, tokens, activity, hideElapsed = false }: SpinnerProps) {
   useLocale();
   const reducedMotion = useReducedMotion();
@@ -322,6 +345,22 @@ export function MinimaxLiveSpinner({ seed, startedAt, tokens, activity, hideElap
       provider="minimax"
       glyph={<MinimaxWaveGlyph shape={spinnerShape(activity)} reducedMotion={reducedMotion} />}
       text={resolveProviderSpinnerText(MINIMAX_SPINNER_VERBS, seed, activity)}
+      meta={meta || null}
+    />
+  );
+}
+
+export function HermesLiveSpinner({ seed, startedAt, tokens, activity, hideElapsed = false }: SpinnerProps) {
+  useLocale();
+  const reducedMotion = useReducedMotion();
+  const elapsed = useElapsedSeconds(startedAt);
+  const readout = useTokenReadout(tokens, seed, reducedMotion);
+  const meta = [hideElapsed ? null : formatClaudeDuration(elapsed), readout].filter(Boolean).join(' · ');
+  return (
+    <SpinnerLine
+      provider="hermes"
+      glyph={<HermesWingGlyph shape={spinnerShape(activity)} reducedMotion={reducedMotion} />}
+      text={resolveProviderSpinnerText(HERMES_SPINNER_VERBS, seed, activity)}
       meta={meta || null}
     />
   );

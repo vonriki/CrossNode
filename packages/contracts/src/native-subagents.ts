@@ -21,7 +21,7 @@ export const nativeSubagentKindSchema = z.enum(['subagent', 'workflow']);
 export type NativeSubagentKind = z.infer<typeof nativeSubagentKindSchema>;
 
 export const nativeSubagentUpdateSchema = z.object({
-  provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']),
+  provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
   kind: nativeSubagentKindSchema.optional(),
   workflow_name: z.string().min(1).max(200).nullable().optional(),
   native_id: z.string().min(1),

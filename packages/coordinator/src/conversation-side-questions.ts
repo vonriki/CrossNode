@@ -28,6 +28,7 @@ export const SIDE_QUESTION_SUPPORTED_PROVIDERS = new Set<AgentProvider>([
   'minimax',
   'zcode',
   'grok',
+  'hermes',
 ]);
 
 export function supportsSideQuestions(provider: AgentProvider | null | undefined): boolean {

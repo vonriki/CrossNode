@@ -42,7 +42,7 @@ const nativeQuestions = z.array(z.object({
 
 export function normalizeNativeQuestions(provider: NativeProvider, value: unknown): UserQuestion[] {
   return nativeQuestions.parse(value).map((question, index) => userQuestionSchema.parse({
-    id: provider === 'claude' || provider === 'antigravity' ? String(index) : provider === 'minimax' || provider === 'zcode' || provider === 'grok' ? (question.id ?? String(index)) : question.id,
+    id: provider === 'claude' || provider === 'antigravity' ? String(index) : provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes' ? (question.id ?? String(index)) : question.id,
     question: question.question, header: question.header, detail: question.detail,
     options: question.options ?? undefined,
     multi_select: question.multiSelect ?? question.is_multi_select ?? false,

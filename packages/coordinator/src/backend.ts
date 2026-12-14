@@ -65,8 +65,10 @@ import {
 import { minimaxDataDirectory } from '../../agent-host/src/minimax-account.ts';
 import { zcodeDataDirectory } from '../../agent-host/src/zcode-account.ts';
 import { grokHomeDirectory } from '../../agent-host/src/grok-account.ts';
+import { hermesHomeDirectory } from '../../agent-host/src/hermes-account.ts';
 import { readMinimaxSessionTitle } from '../../agent-host/src/minimax-runtime.ts';
 import { readGrokSessionTitle } from '../../agent-host/src/grok-runtime.ts';
+import { readHermesSessionTitle } from '../../agent-host/src/hermes-runtime.ts';
 import { ModelCatalogRefreshLoop } from './model-catalog-refresh.ts';
 import { loadAgent } from './agent-loading.ts';
 import { SwarmStore } from '../../swarm/src/index.ts';
@@ -1166,7 +1168,7 @@ export class Backend {
     this.extensions.onElicitation = async (grant,request,signal) => {
       const projectHost = this.requireOpen(grant.workspace_id);
       const session = this.db.prepare('SELECT provider,node_id FROM agent_sessions WHERE id=? AND project_id=? AND grant_id=?').get(grant.session_id,grant.workspace_id,grant.id);
-      if (!session || session.provider === 'antigravity' || session.provider === 'minimax' || session.provider === 'zcode' || session.provider === 'grok') return {action:'cancel'};
+      if (!session || session.provider === 'antigravity' || session.provider === 'minimax' || session.provider === 'zcode' || session.provider === 'grok' || session.provider === 'hermes') return {action:'cancel'};
       const parent = projectHost.store.lookup(grant.id,request.parent_key);
       if (!parent || parent.tool !== 'mcp_call' || !['accepted','running'].includes(parent.status)) return {action:'cancel'};
       const intent = projectHost.store.operationRequest(parent.id) as {extension_id?:string;tool?:string};
@@ -1309,7 +1311,8 @@ export class Backend {
           provider === 'antigravity' ||
           provider === 'minimax' ||
           provider === 'zcode' ||
-          provider === 'grok'
+          provider === 'grok' ||
+          provider === 'hermes'
             ? provider
             : 'claude';
         validateSessionAttachments(infos, imageLimitsForProvider(normalizedProvider));
@@ -2045,7 +2048,7 @@ export class Backend {
       startupDelayMs: 8_000,
       intervalMs:60_000,
       profiles: () => this.agentProfiles.list().filter(profile=>
-        ['claude','codex','antigravity','minimax','zcode','grok'].includes(profile.provider)),
+        ['claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(profile.provider)),
       identity: async profile=>{const key=agentAccountScope(profile,this.nodes);return key+':'+this.agentAccounts.revision(key);},
       eligible: async profile=>{
         if(this.closing||this.updates.gated)return false;
@@ -2173,7 +2176,7 @@ export class Backend {
   accountChanged(scope:string,profileIds?:string[]) {
     if(this.closing||!this.agentProfiles)return;
     const profiles=this.agentProfiles.list().filter(profile=>{
-      try{return ['claude','codex','antigravity','minimax','zcode','grok'].includes(profile.provider)&&agentAccountScope(profile,this.nodes)===scope;}catch{return false;}
+      try{return ['claude','codex','antigravity','minimax','zcode','grok','hermes'].includes(profile.provider)&&agentAccountScope(profile,this.nodes)===scope;}catch{return false;}
     });
     this.db.prepare('INSERT INTO management_events(kind,payload_json,created_at) VALUES(?,?,?)')
       .run('agent_account.updated',JSON.stringify({scope_key:scope,node_id:profiles[0]?.node_id??null,
@@ -2186,7 +2189,7 @@ export class Backend {
   }
   refreshAccount(profile:AgentProfileRecord,force:boolean) {
     const key=agentAccountScope(profile,this.nodes);
-    const provider = profile.provider==='codex'?'codex':profile.provider==='antigravity'?'antigravity':profile.provider==='minimax'?'minimax':profile.provider==='zcode'?'zcode':profile.provider==='grok'?'grok':'claude';
+    const provider = profile.provider==='codex'?'codex':profile.provider==='antigravity'?'antigravity':profile.provider==='minimax'?'minimax':profile.provider==='zcode'?'zcode':profile.provider==='grok'?'grok':profile.provider==='hermes'?'hermes':'claude';
     const credentialStamp = profile.node_id==='local' ? () => localAccountCredentialStamp(profile) : undefined;
     return this.agentAccounts.read(profile.id,key,()=>agentAccountScope(this.agentProfiles.get(profile.id),this.nodes),
       async()=>{
@@ -4100,6 +4103,8 @@ export class Backend {
       references.push(zcodeDataDirectory(native?.kind === 'zcode' ? native : { kind: 'zcode' }, process.env));
     if (profile.provider === 'grok')
       references.push(grokHomeDirectory(native?.kind === 'grok' ? native : { kind: 'grok' }, process.env));
+    if (profile.provider === 'hermes')
+      references.push(hermesHomeDirectory(native?.kind === 'hermes' ? native : { kind: 'hermes' }, process.env));
     return Promise.all(references.map((location) => prospectiveDirectory(location)));
   }
   async dispatchProject(method: keyof typeof procedures, p: any, requestId?: string): Promise<unknown> {
@@ -4130,7 +4135,7 @@ export class Backend {
     this.requireOpen(conversation.project_id);
     const completedCleanup=!!expectedSession&&conversation.active_session_id===expectedSession&&conversation.last_session_id===expectedSession&&this.sessions.get(expectedSession).status==='succeeded';
     const provider = conversation.agent_profile?.provider;
-    if (provider !== 'claude' && !(title && (provider === 'codex' || provider === 'minimax' || provider === 'zcode' || provider === 'grok'))) return null;
+    if (provider !== 'claude' && !(title && (provider === 'codex' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes'))) return null;
     if(conversation.deleted||conversation.archived||conversation.active_session_id&&!completedCleanup||!conversation.last_session_id)return null;
     const sessionId=conversation.last_session_id;
     if(expectedSession&&sessionId!==expectedSession)return null;
@@ -4175,6 +4180,26 @@ export class Backend {
       if (localTitle) {
         metadata = {
           source: 'grok_session_store',
+          native_session_id: session.native_session_id,
+          title: localTitle,
+        };
+      }
+    }
+    if (!metadata?.title && title && provider === 'hermes' && profile.node_id === 'local') {
+      const nativeConfig =
+        profile.native_config && profile.native_config.kind === 'hermes'
+          ? profile.native_config
+          : undefined;
+      const localTitle = await readHermesSessionTitle(
+        session.native_session_id,
+        undefined,
+        nativeConfig,
+        process.env,
+        metadataSignal,
+      );
+      if (localTitle) {
+        metadata = {
+          source: 'hermes_session_store',
           native_session_id: session.native_session_id,
           title: localTitle,
         };

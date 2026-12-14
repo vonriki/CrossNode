@@ -72,7 +72,7 @@ function safeCatalog(value: unknown): ModelCatalog | undefined {
   // Strict: any field beyond the sign-in flag and tier name drops the account value only.
   const account = modelCatalogSchema.shape.account.safeParse(raw.account);
   return { ...parsed.data, ...(timings.success && timings.data ? { timings: timings.data } : {}),
-    ...((raw.provider === 'antigravity' || raw.provider === 'minimax' || raw.provider === 'zcode' || raw.provider === 'grok') && commands.success && commands.data ? { slash_commands: commands.data } : {}),
+    ...((raw.provider === 'antigravity' || raw.provider === 'minimax' || raw.provider === 'zcode' || raw.provider === 'grok' || raw.provider === 'hermes') && commands.success && commands.data ? { slash_commands: commands.data } : {}),
     ...(account.success && account.data ? { account: account.data } : {}) };
 }
 

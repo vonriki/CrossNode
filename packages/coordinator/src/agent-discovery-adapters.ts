@@ -304,6 +304,61 @@ const grokAdapter: AgentDiscoveryAdapter = {
   },
 };
 
+const hermesAdapter: AgentDiscoveryAdapter = {
+  provider: 'hermes',
+  label: 'Hermes Agent',
+  binaries: ['hermes', 'hermes-acp'],
+  packages: new Set(),
+  directScriptEntries: [],
+  requiresConfiguration: [],
+  supportsPlatform: () => true,
+  knownSeeds({ platform, environment, home }) {
+    const directories = new Set<string>();
+    const hermesHome = environment.HERMES_HOME?.trim();
+    const userProfile = platform === 'win32' ? (environment.USERPROFILE?.trim() || home) : home;
+    if (hermesHome) {
+      directories.add(path.join(hermesHome, 'bin'));
+      directories.add(
+        platform === 'win32'
+          ? path.join(hermesHome, 'hermes-agent', '.venv', 'Scripts')
+          : path.join(hermesHome, 'hermes-agent', '.venv', 'bin'),
+      );
+    }
+    if (platform === 'win32') {
+      directories.add(path.join(userProfile, '.local', 'bin'));
+      directories.add(path.join(userProfile, '.hermes', 'bin'));
+      directories.add(path.join(userProfile, '.hermes', 'hermes-agent', '.venv', 'Scripts'));
+      if (environment.LOCALAPPDATA) {
+        directories.add(path.join(environment.LOCALAPPDATA, 'Programs', 'Hermes', 'bin'));
+      }
+    } else {
+      directories.add(path.join(home, '.local', 'bin'));
+      directories.add(path.join(home, '.hermes', 'bin'));
+      directories.add(path.join(home, '.hermes', 'hermes-agent', '.venv', 'bin'));
+      directories.add('/usr/local/bin');
+      directories.add('/opt/homebrew/bin');
+    }
+    return [...directories].map((directory) => ({ directory, source: 'known_location' as const }));
+  },
+  managedNativeRoot: () => null,
+  versionFromPath: () => null,
+  isExcludedBinary(realPath, siblingEntries) {
+    const normalized = realPath.replace(/\\/g, '/');
+    const base = path.basename(normalized);
+    if (!/^hermes(?:-acp)?(?:\.(?:exe|cmd|bat))?$/i.test(base)) return true;
+    if (
+      siblingEntries &&
+      /\/hermes(?:-acp)?(?:\.exe)?$/i.test(normalized) &&
+      (siblingEntries.has('chrome_100_percent.pak') ||
+        siblingEntries.has('icudtl.dat') ||
+        siblingEntries.has('v8_context_snapshot.bin'))
+    ) {
+      return true;
+    }
+    return false;
+  },
+};
+
 export const DISCOVERY_ADAPTERS: readonly AgentDiscoveryAdapter[] = [
   claudeAdapter,
   codexAdapter,
@@ -312,6 +367,7 @@ export const DISCOVERY_ADAPTERS: readonly AgentDiscoveryAdapter[] = [
   minimaxAdapter,
   zcodeAdapter,
   grokAdapter,
+  hermesAdapter,
 ];
 
 export const DISCOVERY_PROVIDERS: readonly AgentProvider[] = DISCOVERY_ADAPTERS.map(

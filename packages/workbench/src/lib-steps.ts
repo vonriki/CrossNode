@@ -890,7 +890,7 @@ function buildStepsNow(provider: string, events: StepEvent[], finished: boolean)
     const payload = isRec(event.payload) ? event.payload : {};
     const native: Rec = isRec(payload.native) ? payload.native : {};
     const id = 'e' + event.sequence;
-    if ((provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok') && native.method === 'session/update') {
+    if ((provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes') && native.method === 'session/update') {
       const params = isRec(native.params) ? native.params : {};
       const update = isRec(params.update) ? params.update : {};
       if (native.crossnode?.replay === true) continue;
@@ -900,7 +900,7 @@ function buildStepsNow(provider: string, events: StepEvent[], finished: boolean)
         const previous = acpTools.get(callId) ?? {};
         const merged = { ...previous, ...Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined)) };
         acpTools.set(callId, merged);
-        const wrapped = provider === 'grok' ? grokMcpCall(merged.rawInput) : null;
+        const wrapped = provider === 'grok' || provider === 'hermes' ? grokMcpCall(merged.rawInput) : null;
         const name = wrapped?.name ?? (str(merged.name) || str(merged.title) || 'ACP tool').replace(/^mcp_crossnode_/, '');
         // ask_question is surfaced through Crossnode's interactive UserQuestionCard, not as an opaque step.
         if (name === 'ask_question' || name === 'Run ask_question') continue;
@@ -926,7 +926,7 @@ function buildStepsNow(provider: string, events: StepEvent[], finished: boolean)
       const input = payload.input;
       const result = payload.result;
       const imageReceipt = tool === 'images_read' ? toolReceiptImages(payload.projection) : undefined;
-      if (imageReceipt && (provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok')) {
+      if (imageReceipt && (provider === 'antigravity' || provider === 'minimax' || provider === 'zcode' || provider === 'grok' || provider === 'hermes')) {
         // ACP does not expose MCP image blocks or this transport's request ID.
         // Display only the Host's actual returned bytes; never guess a native call by path.
         const step = addTool('host:' + imageReceipt.receiptId, tool, input);

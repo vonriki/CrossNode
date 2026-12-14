@@ -12,6 +12,7 @@ import { useCodexCard } from './member-card-codex.tsx';
 import { useDeepSeekCard } from './member-card-deepseek.tsx';
 import { useMinimaxCard } from './member-card-minimax.tsx';
 import { useGrokCard } from './member-card-grok.tsx';
+import { useHermesCard } from './member-card-hermes.tsx';
 import { conversationChoiceFor } from './ui-conversation.tsx';
 import { Mark } from './ui-icons.tsx';
 import { ErrorNote, useAction } from './ui-kit.tsx';
@@ -26,6 +27,7 @@ const THEMES: Record<MemberCardTheme, (context: MemberCardSlotContext) => Member
   deepseek: useDeepSeekCard,
   minimax: useMinimaxCard,
   grok: useGrokCard,
+  hermes: useHermesCard,
 };
 
 /* ---------- Spring physics: fixed 240 Hz steps, idle once everything settles ---------- */

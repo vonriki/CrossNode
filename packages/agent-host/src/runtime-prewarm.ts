@@ -6,7 +6,7 @@ import { nativeControlsSchema } from './native-controls.ts';
 import { runtimeSettingsSchema } from './runtime-settings.ts';
 import { runtimeConfigurationSnapshot } from './runtime-config-stamp.ts';
 
-export const PREWARM_PROVIDERS = ['claude', 'codex', 'antigravity', 'grok', 'minimax', 'zcode'] as const;
+export const PREWARM_PROVIDERS = ['claude', 'codex', 'antigravity', 'grok', 'minimax', 'zcode', 'hermes'] as const;
 export type PrewarmProvider = (typeof PREWARM_PROVIDERS)[number];
 
 export type PreparedSessionStarter<TRuntime = unknown> = {

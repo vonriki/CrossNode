@@ -100,6 +100,13 @@
 :root[data-theme='dark'] :is(.turn-timeline, .turn-steps)[data-provider='grok'] {
   --agent-dot: #e8e9ec;
 }
+/* Hermes: warm Hellenic gold & amber-bronze. */
+:is(.turn-timeline, .turn-steps)[data-provider='hermes'] {
+  --agent-dot: #c58724;
+}
+:root[data-theme='dark'] :is(.turn-timeline, .turn-steps)[data-provider='hermes'] {
+  --agent-dot: #eab85c;
+}
 :root[data-theme='dark'] :is(.turn-timeline, .turn-steps)[data-provider='codex'] {
   --agent-dot: #3fcf9f;
 }
@@ -127,6 +134,9 @@
   }
   :root[data-theme='auto'] :is(.turn-timeline, .turn-steps)[data-provider='grok'] {
     --agent-dot: #e8e9ec;
+  }
+  :root[data-theme='auto'] :is(.turn-timeline, .turn-steps)[data-provider='hermes'] {
+    --agent-dot: #eab85c;
   }
 }
 .status-dot {

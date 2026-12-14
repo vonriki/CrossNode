@@ -50,6 +50,7 @@ export const SWARM_PROVIDER_LABELS: Readonly<Record<string, string>> = {
   minimax: 'MiniMax',
   grok: 'Grok',
   zcode: 'ZCode',
+  hermes: 'Hermes Agent',
 };
 
 /** Human-readable label covering all 7 supported providers with safe fallback. */

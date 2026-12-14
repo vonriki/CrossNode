@@ -7,6 +7,7 @@ export const CODEX_SPINNER_VERBS: readonly string[] = ['Thinking', 'Reasoning', 
 export const DSH_SPINNER_VERBS: readonly string[] = ['Surfacing', 'Plankton-sifting', 'Schooling'];
 export const MINIMAX_SPINNER_VERBS: readonly string[] = ['Resonating', 'Harmonizing', 'Modulating', 'Synthesizing'];
 export const GROK_SPINNER_VERBS: readonly string[] = ['Grokking', 'Orbiting', 'Reasoning', 'Computing'];
+export const HERMES_SPINNER_VERBS: readonly string[] = ['Dispatching', 'Routing', 'Navigating', 'Synthesizing'];
 
 /** What the glyph draws. Only recorded phases pick a shape; anything else reads as thinking. */
 export type SpinnerShape = 'think' | 'read' | 'run' | 'edit' | 'reply';
@@ -295,6 +296,68 @@ export function extractMinimaxTurnTokens(
   let outputTokens = cached?.outputTokens ?? 0;
   for (const event of events) {
     const usage = readMinimaxUsage(event.payload);
+    if (!usage) continue;
+    if (usage.inputTokens > inputTokens) inputTokens = usage.inputTokens;
+    if (usage.outputTokens > outputTokens) outputTokens = usage.outputTokens;
+  }
+  return { inputTokens, outputTokens };
+}
+
+/** Reads token usage from Hermes Agent ACP traffic (`crossnode/hermes` lifecycle usage or ACP `session/update` `usage_update`). */
+export function readHermesUsage(payload: unknown): ProviderTurnTokens | null {
+  const root = record(payload);
+  if (!root) return null;
+  const native = record(root.native);
+  const params = record(native?.params);
+  const update = record(params?.update);
+  const result = record(native?.result);
+  const candidates: Array<Record<string, unknown> | null> = [
+    record(root.usage),
+    record(native?.usage),
+    record(params?.usage),
+    record(record(params?.data)?.usage),
+    record(update?.usage),
+    record(result?._meta),
+    record(record(result?._meta)?.usage),
+  ];
+  if (native?.method === 'session/update' && update?.sessionUpdate === 'usage_update') candidates.push(update);
+  let inputTokens = 0;
+  let outputTokens = 0;
+  for (const candidate of candidates) {
+    const parsed = readUsageCounts(candidate);
+    if (parsed.inputTokens > inputTokens) inputTokens = parsed.inputTokens;
+    if (parsed.outputTokens > outputTokens) outputTokens = parsed.outputTokens;
+  }
+  if (!inputTokens && !outputTokens && native?.method === 'session/update' && update?.sessionUpdate === 'usage_update') {
+    const used = count(update.used);
+    if (used > 0) inputTokens = used;
+  }
+  if (!inputTokens && !outputTokens) return null;
+  return { inputTokens, outputTokens };
+}
+
+const hermesStreamUsage = new Map<string, ProviderTurnTokens>();
+const HERMES_SESSION_LIMIT = 40;
+
+export function captureHermesUsage(sessionId: string, payload: unknown): boolean {
+  const usage = readHermesUsage(payload);
+  if (!usage) return false;
+  const prev = hermesStreamUsage.get(sessionId);
+  const nextInput = Math.max(prev?.inputTokens ?? 0, usage.inputTokens);
+  const nextOutput = Math.max(prev?.outputTokens ?? 0, usage.outputTokens);
+  if (prev && prev.inputTokens === nextInput && prev.outputTokens === nextOutput) return false;
+  hermesStreamUsage.set(sessionId, { inputTokens: nextInput, outputTokens: nextOutput });
+  if (hermesStreamUsage.size > HERMES_SESSION_LIMIT) hermesStreamUsage.delete(hermesStreamUsage.keys().next().value!);
+  return true;
+}
+
+/** Extracts Hermes turn token counters from step events and any captured live stream usage. */
+export function extractHermesTurnTokens(events: readonly StepEvent[], sessionId?: string): ProviderTurnTokens {
+  const cached = sessionId ? hermesStreamUsage.get(sessionId) : undefined;
+  let inputTokens = cached?.inputTokens ?? 0;
+  let outputTokens = cached?.outputTokens ?? 0;
+  for (const event of events) {
+    const usage = readHermesUsage(event.payload);
     if (!usage) continue;
     if (usage.inputTokens > inputTokens) inputTokens = usage.inputTokens;
     if (usage.outputTokens > outputTokens) outputTokens = usage.outputTokens;

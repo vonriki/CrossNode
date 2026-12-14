@@ -34,6 +34,7 @@ const USAGE_LIMIT_CODES = new Set([
   'CODEX_USAGE_LIMIT',
   'ANTIGRAVITY_RATE_LIMITED',
   'GROK_RATE_LIMITED',
+  'HERMES_RATE_LIMITED',
   'RATE_LIMIT',
 ]);
 
@@ -54,6 +55,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   minimax: 'MiniMax',
   zcode: 'ZCode',
   grok: 'Grok',
+  hermes: 'Hermes Agent',
 };
 
 export function usageLimitProviderName(provider: string | null | undefined): string {

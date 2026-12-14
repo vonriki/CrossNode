@@ -26,7 +26,7 @@ export const animationPackDefinitionSchema = z
   .object({
     name: z.string().trim().min(1).max(100),
     base: z.enum(['standalone', 'builtin']).default('standalone'),
-    builtin_provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'default']).nullable().default(null),
+    builtin_provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes', 'default']).nullable().default(null),
     poster_media_id: id.nullable().default(null),
     slots: z.partialRecord(z.enum(animationSlots), animationClipSchema).default({}),
   })

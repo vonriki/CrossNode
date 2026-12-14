@@ -323,6 +323,19 @@ export async function loadLocalAgent(input: unknown): Promise<AgentLoadResult> {
           : { kind: 'grok' };
     }
     profile.web_search = 'disabled';
+  } else if (profile.provider === 'hermes') {
+    if (profile.native_config?.kind === 'hermes') {
+      profile.native_config = { ...profile.native_config };
+    } else {
+      const { hermesHomeDirectory } = await import('./hermes-account.ts');
+      const resolvedHome = hermesHomeDirectory(null, process.env);
+      const defaultHome = path.join(os.homedir(), '.hermes');
+      profile.native_config =
+        path.resolve(resolvedHome) !== path.resolve(defaultHome)
+          ? { kind: 'hermes', hermes_home: resolvedHome }
+          : { kind: 'hermes' };
+    }
+    profile.web_search = 'disabled';
   } else if (!profile.native_config) {
     const home = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude');
     if ((await fs.stat(home).catch(() => null))?.isDirectory())

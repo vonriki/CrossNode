@@ -310,17 +310,52 @@ export function GrokSprite({ x, y, size, mood }: { x: number; y: number; size: n
   );
 }
 
+/** Hermes's golden winged emblem gliding along the speed curve. */
+export function HermesSprite({ x, y, size, mood }: { x: number; y: number; size: number; mood: ClawdMood }) {
+  const r = 2.8 * size;
+  const cy = y - r - 0.5 * size;
+  const span = 6.2 * size;
+  const stroke = Math.max(1.3, 0.8 * size);
+  return (
+    <g className="dashboard-hermes" data-mood={mood}>
+      {mood === 'dash' && <Streaks x={x - span - size} unit={size} ys={[cy - 2.2 * size, cy, cy + 2.2 * size]} />}
+      {mood === 'sleep' &&
+        [0, 1].map((index) => (
+          <circle
+            key={index}
+            className="dashboard-hermes-dot"
+            cx={x + (index === 0 ? 4.2 : 7.2) * size}
+            cy={cy - (index === 0 ? 4.2 : 6.2) * size}
+            r={Math.max(0.85, size * 0.58)}
+            style={{ animationDelay: `${-index * 1.25}s` }}
+          />
+        ))}
+      <path
+        className="dashboard-hermes-wing"
+        d={`M${x - 1.4 * size} ${cy}C${x - 3.6 * size} ${cy - 2.4 * size} ${x - 5.8 * size} ${cy - 2.6 * size} ${x - span} ${cy - 2.8 * size}L${x - 3.6 * size} ${cy + 0.8 * size}Z`}
+      />
+      <path
+        className="dashboard-hermes-wing"
+        d={`M${x + 1.4 * size} ${cy}C${x + 3.6 * size} ${cy - 2.4 * size} ${x + 5.8 * size} ${cy - 2.6 * size} ${x + span} ${cy - 2.8 * size}L${x + 3.6 * size} ${cy + 0.8 * size}Z`}
+      />
+      <line className="dashboard-hermes-staff" x1={x} y1={cy - 3.6 * size} x2={x} y2={cy + 3.4 * size} strokeWidth={stroke} />
+      <circle className="dashboard-hermes-orb" cx={x} cy={cy} r={r * 0.72} />
+    </g>
+  );
+}
+
 function MascotSprite(props: { mascot: SpeedMascot; x: number; y: number; size: number; mood: ClawdMood; stride: number }) {
   const { mascot, stride, ...sprite } = props;
   if (mascot === 'cat') return <CatSprite x={sprite.x} y={sprite.y} mood={sprite.mood} />;
   if (mascot === 'dragon') return <DragonSprite x={sprite.x} y={sprite.y} mood={sprite.mood} stride={stride} />;
   if (mascot === 'minimax') return <MinimaxSprite {...sprite} />;
   if (mascot === 'grok') return <GrokSprite {...sprite} />;
+  if (mascot === 'hermes') return <HermesSprite {...sprite} />;
   return mascot === 'whale' ? <WhaleSprite {...sprite} /> : <ClawdSprite {...sprite} />;
 }
 
 /** Pixel edge on the speed trail: the whale is shorter than Clawd, so its pixels are larger; the cat and dragon are drawn at their own scale. */
-const TRAIL_PIXEL: Record<SpeedMascot, number> = { clawd: 2, whale: 3, cat: 1, dragon: 1, minimax: 2, grok: 2 };
+const TRAIL_PIXEL: Record<SpeedMascot, number> = { clawd: 2, whale: 3, cat: 1, dragon: 1, minimax: 2, grok: 2, hermes: 2 };
 
 const strideStyle = (stride: number) => ({ '--clawd-stride': `${stride.toFixed(2)}s` }) as CSSProperties;
 
@@ -366,7 +401,7 @@ export function SpeedTrail({ samples, mascot, mood, stride }: {
     samples.forEach((value, index) => { if (index) line += `H${x(index)}V${y(value)}`; });
     // The whale is wider than Clawd; keep its raised tail inside the chart. The cat's whiskers reach
     // well past its middle, so it stands a little further left.
-    endX = mascot === 'whale' ? Math.min(W - 20, END) : mascot === 'cat' ? END - 4 : mascot === 'minimax' ? END - 2 : mascot === 'grok' ? END - 4 : END;
+    endX = mascot === 'whale' ? Math.min(W - 20, END) : mascot === 'cat' ? END - 4 : mascot === 'minimax' ? END - 2 : mascot === 'grok' || mascot === 'hermes' ? END - 4 : END;
     endY = y(samples.at(-1)!);
     line += `H${W - 4}`;
     if (samples.length > 1) peakY = y(Math.max(...samples));

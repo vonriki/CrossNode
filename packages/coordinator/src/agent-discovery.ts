@@ -216,6 +216,26 @@ async function nativeFile(filename: string, platform: NodeJS.Platform, io?: IO) 
     io,
   );
 }
+async function shebangScriptFile(filename: string, platform: NodeJS.Platform, io?: IO) {
+  if (platform === 'win32') return null;
+  const file = await regularFile(filename, io);
+  if (!file || (file.stat.mode & 0o111) === 0) return null;
+  return read(
+    async () => {
+      const handle = await fs.open(file.filename, 'r');
+      try {
+        const bytes = Buffer.alloc(2);
+        const result = await handle.read(bytes, 0, 2, 0);
+        if (result.bytesRead < 2) return null;
+        return bytes[0] === 0x23 && bytes[1] === 0x21 ? file.filename : null;
+      } finally {
+        await handle.close();
+      }
+    },
+    'file',
+    io,
+  );
+}
 interface PackageMetadata {
   root: string;
   launch_root: string;
@@ -400,6 +420,12 @@ export async function resolveAgentLocation(provider: AgentProvider, location: st
     );
     if (discoveryAdapter(provider).isExcludedBinary(native, siblings)) return null;
     return { executable: path.resolve(location), executable_args: [] as string[] };
+  }
+  if (provider === 'hermes' && process.platform !== 'win32') {
+    const script = await shebangScriptFile(location, process.platform);
+    if (script && /^hermes(?:-acp)?$/i.test(path.basename(location)) && !discoveryAdapter(provider).isExcludedBinary(script)) {
+      return { executable: path.resolve(location), executable_args: [] as string[] };
+    }
   }
   if (provider === 'minimax' && process.platform !== 'win32') {
     const file = await regularFile(location);
@@ -1013,6 +1039,22 @@ export async function discoverLocalAgents(
         pathVersion: adapter.versionFromPath(native) ?? adapter.versionFromPath(filename),
       });
       return;
+    }
+    if (provider === 'hermes' && platform !== 'win32') {
+      const script = await shebangScriptFile(filename, platform, io);
+      if (script && /^hermes(?:-acp)?$/i.test(path.basename(filename))) {
+        const siblingEntries = await entriesAt(path.dirname(script));
+        const siblingNames = siblingEntries ? new Set(siblingEntries.keys()) : undefined;
+        if (adapter.isExcludedBinary(script, siblingNames)) return;
+        put(provider, managedNativeRoot(provider, script), filename, source, {
+          executable: path.resolve(filename),
+          args: [],
+          reason: 'NATIVE_FILENAME_ONLY',
+          stable: key(path.resolve(filename), platform) !== key(script, platform),
+          pathVersion: adapter.versionFromPath(script) ?? adapter.versionFromPath(filename),
+        });
+        return;
+      }
     }
     if (provider === 'minimax' && platform !== 'win32' && path.basename(file.filename) === 'mcode') {
       const script = await minimaxScriptForPosixShim(file.filename, (candidate, limit) =>

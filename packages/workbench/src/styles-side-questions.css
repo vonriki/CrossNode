@@ -244,9 +244,12 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] .composer-mention-inline[data-provider='minimax'] { --seg-tint: #ff5c93; }
   :root[data-theme='auto'] .composer-mention-inline[data-provider='grok'] { --seg-tint: #e8e9ec; }
+  :root[data-theme='auto'] .composer-mention-inline[data-provider='hermes'] { --seg-tint: #eab85c; }
 }
 .composer-mention-inline[data-provider='grok'] { --seg-tint: #0a0a0a; }
 :root[data-theme='dark'] .composer-mention-inline[data-provider='grok'] { --seg-tint: #e8e9ec; }
+.composer-mention-inline[data-provider='hermes'] { --seg-tint: #c58724; }
+:root[data-theme='dark'] .composer-mention-inline[data-provider='hermes'] { --seg-tint: #eab85c; }
 .composer-mention-face {
   flex: none;
   width: 16px;
@@ -704,6 +707,7 @@
 .msg-user-mention[data-provider='antigravity'] { --seg-tint: #6d4ee0; }
 .msg-user-mention[data-provider='minimax'] { --seg-tint: #eb2c6b; }
 .msg-user-mention[data-provider='grok'] { --seg-tint: #0a0a0a; }
+.msg-user-mention[data-provider='hermes'] { --seg-tint: #c58724; }
 
 .msg-user-mention:hover,
 .msg-user-mention:focus-visible {
@@ -857,6 +861,7 @@
 :root[data-theme='dark'] .msg-user-mention[data-provider='antigravity'] { --seg-tint: #b49cff; }
 :root[data-theme='dark'] .msg-user-mention[data-provider='minimax'] { --seg-tint: #ff5c93; }
 :root[data-theme='dark'] .msg-user-mention[data-provider='grok'] { --seg-tint: #e8e9ec; }
+:root[data-theme='dark'] .msg-user-mention[data-provider='hermes'] { --seg-tint: #eab85c; }
 
 :root[data-theme='dark'] .msg-user-mention:hover,
 :root[data-theme='dark'] .msg-user-mention:focus-visible {
@@ -987,6 +992,7 @@
   :root[data-theme='auto'] .msg-user-mention[data-provider='antigravity'] { --seg-tint: #b49cff; }
   :root[data-theme='auto'] .msg-user-mention[data-provider='minimax'] { --seg-tint: #ff5c93; }
   :root[data-theme='auto'] .msg-user-mention[data-provider='grok'] { --seg-tint: #e8e9ec; }
+  :root[data-theme='auto'] .msg-user-mention[data-provider='hermes'] { --seg-tint: #eab85c; }
 
   :root[data-theme='auto'] .msg-user-mention:hover,
   :root[data-theme='auto'] .msg-user-mention:focus-visible {

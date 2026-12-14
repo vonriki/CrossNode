@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import * as fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 
@@ -22,8 +24,8 @@ function Inspect-Arguments([string]$value) {
     Emit-Program $file
   }
 }
-foreach ($entry in Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'claude.exe' OR Name = 'codex.exe' OR Name = 'dsh.exe' OR Name = 'agy.exe' OR Name = 'mcode.exe' OR Name = 'zcode.exe' OR Name = 'ZCode.exe' OR Name = 'grok.exe' OR Name = 'bun.exe'") {
-  if ($entry.Name -in @('claude.exe','codex.exe','dsh.exe','agy.exe','mcode.exe','zcode.exe','ZCode.exe','grok.exe')) {
+foreach ($entry in Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR Name = 'claude.exe' OR Name = 'codex.exe' OR Name = 'dsh.exe' OR Name = 'agy.exe' OR Name = 'mcode.exe' OR Name = 'zcode.exe' OR Name = 'ZCode.exe' OR Name = 'grok.exe' OR Name = 'hermes.exe' OR Name = 'hermes-acp.exe' OR Name = 'bun.exe'") {
+  if ($entry.Name -in @('claude.exe','codex.exe','dsh.exe','agy.exe','mcode.exe','zcode.exe','ZCode.exe','grok.exe','hermes.exe','hermes-acp.exe')) {
     Emit-Program $entry.ExecutablePath
     if ($entry.Name -ieq 'ZCode.exe' -and $entry.ExecutablePath) {
       $zcodeGlm = Join-Path ([IO.Path]::GetDirectoryName($entry.ExecutablePath)) 'resources\glm'
@@ -34,9 +36,16 @@ foreach ($entry in Get-CimInstance Win32_Process -Filter "Name = 'node.exe' OR N
 }
 if (Test-Path -LiteralPath 'D:\zcode') { Emit-Directory 'D:\zcode' }
 if (Test-Path -LiteralPath 'D:\GrokCLI\bin') { Emit-Directory 'D:\GrokCLI\bin' }
+$hermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $env:USERPROFILE '.hermes' }
+if ($hermesHome -and (Test-Path -LiteralPath (Join-Path $hermesHome 'config.yaml'))) {
+  $hermesVenv = Join-Path $hermesHome 'hermes-agent\.venv\Scripts'
+  if (Test-Path -LiteralPath $hermesVenv) { Emit-Directory $hermesVenv }
+  $hermesLocalBin = Join-Path $env:USERPROFILE '.local\bin'
+  if (Test-Path -LiteralPath $hermesLocalBin) { Emit-Directory $hermesLocalBin }
+}
 foreach ($base in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
   foreach ($entry in Get-ItemProperty -Path ($base + '\*')) {
-    if ($entry.DisplayName -match '(?i)codex|claude|deepseek|deep.seek.harness|minimax|mcode|zcode|grok') {
+    if ($entry.DisplayName -match '(?i)codex|claude|deepseek|deep.seek.harness|minimax|mcode|zcode|grok|hermes') {
       Emit-Directory $entry.InstallLocation
       if ($entry.DisplayName -match '(?i)zcode' -and $entry.InstallLocation) {
         $zcodeGlm = Join-Path $entry.InstallLocation 'resources\glm'
@@ -51,7 +60,7 @@ foreach ($root in $roots) {
   foreach ($file in Get-ChildItem -LiteralPath $root -Filter '*.lnk' -File -Recurse) {
     $link = $shell.CreateShortcut($file.FullName)
     $name = [IO.Path]::GetFileName($link.TargetPath)
-    if ($name -match '^(?i:codex|claude|dsh|deepseek-harness|mcode|zcode|grok)\.(?:exe|cmd)$') {
+    if ($name -match '^(?i:codex|claude|dsh|deepseek-harness|mcode|zcode|grok|hermes|hermes-acp)\.(?:exe|cmd|bat)$') {
       Emit-Program $link.TargetPath
       if ($name -ieq 'ZCode.exe' -and $link.TargetPath) {
         $zcodeGlm = Join-Path ([IO.Path]::GetDirectoryName($link.TargetPath)) 'resources\glm'
@@ -59,14 +68,25 @@ foreach ($root in $roots) {
       }
     }
     if ($name -match '^(?i:node|bun)\.exe$') { Inspect-Arguments $link.Arguments }
-    if ($file.BaseName -match '(?i)codex|claude|deepseek|deep.seek.harness|minimax|mcode|zcode|grok') { Emit-Directory $link.WorkingDirectory }
+    if ($file.BaseName -match '(?i)codex|claude|deepseek|deep.seek.harness|minimax|mcode|zcode|grok|hermes') { Emit-Directory $link.WorkingDirectory }
   }
 }
 `;
 
 /** Background hints complement filesystem detection; metadata still decides Agent identity. */
 export async function collectAgentDiscoveryFootprints(signal?: AbortSignal): Promise<AgentDiscoveryFootprints> {
-  if (process.platform !== 'win32' || signal?.aborted) return { directories: [], complete: !signal?.aborted };
+  if (signal?.aborted) return { directories: [], complete: false };
+  if (process.platform !== 'win32') {
+    const directories: string[] = [];
+    const home = process.env.HOME?.trim() || os.homedir();
+    const hermesHome = process.env.HERMES_HOME?.trim() || path.join(home, '.hermes');
+    try {
+      await fs.access(path.join(hermesHome, 'config.yaml'));
+      directories.push(path.join(hermesHome, 'hermes-agent', '.venv', 'bin'));
+      directories.push(path.join(home, '.local', 'bin'));
+    } catch {}
+    return { directories, complete: !signal?.aborted };
+  }
   return new Promise(resolve => {
     const directories = new Map<string, string>();
     const decoder = new StringDecoder('utf8');

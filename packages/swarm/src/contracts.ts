@@ -63,7 +63,7 @@ export function swarmPermissionRank(permission: SwarmPermission): number {
 export const swarmWorkspaceModeSchema = z.enum(['inherit', 'worktree', 'target_checkout']);
 export type SwarmWorkspaceMode = z.infer<typeof swarmWorkspaceModeSchema>;
 
-export const swarmProviderSchema = z.enum(['claude', 'codex', 'antigravity', 'dsh', 'minimax', 'zcode', 'grok']);
+export const swarmProviderSchema = z.enum(['claude', 'codex', 'antigravity', 'dsh', 'minimax', 'zcode', 'grok', 'hermes']);
 export type SwarmProvider = z.infer<typeof swarmProviderSchema>;
 
 export const swarmMemberRoleSchema = z.enum(['coordinator', 'worker']);

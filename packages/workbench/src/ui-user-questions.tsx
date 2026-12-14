@@ -29,7 +29,7 @@ import './styles-user-questions.css';
 // Answers stay in this tab only, including drafts when the user switches conversations.
 const drafts = new Map<string, QuestionDrafts>();
 const pages = new Map<string, number>();
-const providerNames = { codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity:'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok' };
+const providerNames = { codex: 'Codex', claude: 'Claude Code', dsh: 'DeepSeek', antigravity:'Antigravity', minimax: 'MiniMax', zcode: 'ZCode', grok: 'Grok', hermes: 'Hermes Agent' };
 
 const EMPTY_QUESTIONS: UserInputRecord[] = [];
 

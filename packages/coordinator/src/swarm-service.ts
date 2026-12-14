@@ -351,7 +351,8 @@ function normalizeProvider(provider: string): SwarmProvider {
     provider === 'dsh' ||
     provider === 'minimax' ||
     provider === 'zcode' ||
-    provider === 'grok'
+    provider === 'grok' ||
+    provider === 'hermes'
   ) {
     return provider;
   }

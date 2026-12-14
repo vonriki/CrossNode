@@ -79,7 +79,9 @@ async function loadAgentMetadata(input: unknown, nodes: Nodes, signal: AbortSign
               ? node.remote_zcode
               : args.profile.provider === 'grok'
                 ? node.remote_grok
-                : undefined);
+                : args.profile.provider === 'hermes'
+                  ? node.remote_hermes
+                  : undefined);
   const payload = { ...args, profile: { ...args.profile, executable } };
   const bundle = await readRemoteBundleText(
     'crossnode-agent-loader.mjs',

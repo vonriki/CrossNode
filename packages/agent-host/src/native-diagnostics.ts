@@ -106,7 +106,7 @@ export const nativeDiagnosticResultSchema = z
       .max(128),
     native_configuration: z
       .object({
-        kind: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'implicit']),
+        kind: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes', 'implicit']),
         reference: z.string().max(4096).nullable(),
         profile: z.string().max(100).nullable(),
         status: z.enum(['valid', 'unavailable', 'invalid', 'unknown']),

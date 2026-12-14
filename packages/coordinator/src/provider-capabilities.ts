@@ -1,8 +1,8 @@
 import type { AgentProvider } from '../../agent-host/src/profile.ts';
 import type { NodeConfig } from './nodes.ts';
 
-export type ProviderRemoteExecutableField = 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok';
-export type ProviderAccountProbeSource = 'claude_auth_status' | 'codex_account_read' | 'antigravity_acp' | 'minimax_acp' | 'zcode_cli' | 'grok_acp';
+export type ProviderRemoteExecutableField = 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok' | 'remote_hermes';
+export type ProviderAccountProbeSource = 'claude_auth_status' | 'codex_account_read' | 'antigravity_acp' | 'minimax_acp' | 'zcode_cli' | 'grok_acp' | 'hermes_acp';
 export type ProviderPlatform = 'linux' | 'darwin' | 'win32';
 export type ProviderNativeForkScope = 'turn_cut' | 'head_only' | 'unsupported';
 
@@ -235,6 +235,33 @@ const PROVIDER_CAPABILITIES: Readonly<Record<AgentProvider, Readonly<ProviderCap
       notes: 'Grok Build ACP v1 stdio runtime wired with native weekly quota, model catalog, compact, and head-only fork (assumes no concurrent external native session mutations).',
     }),
   }),
+  hermes: Object.freeze({
+    provider: 'hermes',
+    supported_platforms: Object.freeze(['linux', 'darwin', 'win32'] as const),
+    native_web_search: 'unsupported',
+    live_inference_update: true,
+    idle_retirement: true,
+    fresh_prewarm: true,
+    resume_prewarm: true,
+    prompt_anchor_receipt: true,
+    native_fork: true,
+    native_fork_scope: 'head_only',
+    native_compact: true,
+    native_goal: false,
+    native_interjection: false,
+    max_turns_enforced: false,
+    requires_exclusive_home: false,
+    dsh_restrictions: Object.freeze([] as const),
+    account_probe_source: 'hermes_acp',
+    remote_executable_field: 'remote_hermes',
+    subagents: Object.freeze({
+      status: 'pending_runtime_verification',
+      runtime_surface: 'Hermes Agent CLI ACP (hermes acp)',
+      per_task_stop: false,
+      native_attempt_tracking: false,
+      notes: 'Hermes ACP v1 stdio runtime wired with model catalog, live model switching, MCP bridge injection, compact (/compress), and head-only fork.',
+    }),
+  }),
 });
 
 export function providerCapabilities(provider: AgentProvider): Readonly<ProviderCapabilitySnapshot> {
@@ -261,7 +288,7 @@ export function providerSupportsPlatform(
 
 export function resolveRemoteProviderExecutable(
   provider: AgentProvider,
-  node: Pick<NodeConfig, 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok'> | null | undefined,
+  node: Pick<NodeConfig, 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok' | 'remote_hermes'> | null | undefined,
 ): string | undefined {
   const field = PROVIDER_CAPABILITIES[provider].remote_executable_field;
   return field && node ? node[field] : undefined;

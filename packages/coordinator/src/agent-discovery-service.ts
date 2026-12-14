@@ -15,7 +15,7 @@ import type { AgentDiscoveryFootprints } from './agent-discovery-footprints.ts';
 import type { Nodes } from './nodes.ts';
 
 const FRESH_CACHE_MS = 60_000;
-const DISCOVERY_CACHE_VERSION = 6;
+const DISCOVERY_CACHE_VERSION = 7;
 
 export interface AgentDiscoveryJob {
   scan_id: string;
@@ -155,7 +155,7 @@ export class AgentDiscoveryService {
       const node = this.nodes.config(nodeId);
       // Local workspace paths do not describe the server filesystem.
       projects = [node.remote_root];
-      for (const provider of ['claude', 'codex', 'dsh', 'minimax', 'zcode', 'grok'] as const) {
+      for (const provider of ['claude', 'codex', 'dsh', 'minimax', 'zcode', 'grok', 'hermes'] as const) {
         const executable = node[`remote_${provider}`];
         if (executable) locations.push({ provider, executable, executable_args: [] });
       }
@@ -165,10 +165,10 @@ export class AgentDiscoveryService {
       .map(candidate => candidate.installation_root)
       .filter(Boolean);
     const args = { ...input, node_id: nodeId, additional_directories: [...new Set([...roots, ...rememberedInstallations])] };
-    const key = digest({ cache_version: DISCOVERY_CACHE_VERSION, binding, providers: [...(args.providers ?? ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok'])].sort(),
+    const key = digest({ cache_version: DISCOVERY_CACHE_VERSION, binding, providers: [...(args.providers ?? ['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes'])].sort(),
       roots, search: args.search ?? 'standard', projects, profiles,
-      remote_locations: nodeId === 'local' ? null : ['claude', 'codex', 'dsh', 'minimax', 'zcode', 'grok'].map(provider =>
-        this.nodes.config(nodeId)[`remote_${provider}` as 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok']) });
+      remote_locations: nodeId === 'local' ? null : ['claude', 'codex', 'dsh', 'minimax', 'zcode', 'grok', 'hermes'].map(provider =>
+        this.nodes.config(nodeId)[`remote_${provider}` as 'remote_claude' | 'remote_codex' | 'remote_dsh' | 'remote_minimax' | 'remote_zcode' | 'remote_grok' | 'remote_hermes']) });
     const saved = this.db.prepare('SELECT report_json, updated_at FROM agent_discovery_cache WHERE cache_key=?').get(key);
     let cached: AgentDiscoveryReport | null = null;
     try { if (saved) cached = JSON.parse(String(saved.report_json)); } catch {}

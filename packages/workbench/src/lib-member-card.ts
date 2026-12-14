@@ -4,6 +4,7 @@ import codexCardArt from './assets/codex/collectible-card.webp';
 import deepseekCardArt from './assets/deepseek/collectible-card.webp';
 import minimaxCardArt from './assets/minimax/collectible-card.webp';
 import grokCardArt from './assets/grok/collectible-card.webp';
+import hermesCardArt from './assets/hermes/collectible-card.svg';
 import { t } from './lib-i18n.ts';
 import type { Profile, Project } from './lib-types.ts';
 
@@ -11,7 +12,7 @@ import type { Profile, Project } from './lib-types.ts';
  * Member collectible cards: a one-time reveal shown right after a new member profile is
  * registered. Each member type brings its own card; members without one skip the reveal.
  */
-export type MemberCardTheme = 'claude' | 'antigravity' | 'codex' | 'deepseek' | 'minimax' | 'grok';
+export type MemberCardTheme = 'claude' | 'antigravity' | 'codex' | 'deepseek' | 'minimax' | 'grok' | 'hermes';
 
 export type MemberCardArt = {
   /** Which printed design the reveal uses (member-card-*.tsx and its styles). */
@@ -100,6 +101,18 @@ const CARD_ART: Partial<Record<Profile['provider'], MemberCardArt>> = {
         t(
           'Grok 来自 xAI，Grok Build 让它在终端里读懂代码库、动手修改并运行验证，还能实时联网查证。从今天起，它是你在 Crossnode 里的一位成员。',
           'From xAI, Grok works in your terminal through Grok Build: it reads the codebase, makes the change, runs it to check and looks things up live. From today, it is a member of your Crossnode crew.',
+        ),
+    },
+    hermes: {
+      theme: 'hermes',
+      src: hermesCardArt,
+      title: 'Hermes Agent',
+      house: 'Nous Research',
+      maker: 'by Nous Research',
+      blurb: () =>
+        t(
+          'Hermes Agent 来自 Nous Research，通过 ACP 协议接入终端与多模型路由，擅长自主编码、记忆积累与跨工具协作。从今天起，它是你在 Crossnode 里的一位成员。',
+          'From Nous Research, Hermes Agent connects over ACP with multi-provider model routing, autonomous coding, persistent memory and tool orchestration. From today, it is a member of your Crossnode crew.',
         ),
     },
   } as Partial<Record<string, MemberCardArt>>),

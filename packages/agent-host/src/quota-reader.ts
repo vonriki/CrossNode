@@ -35,6 +35,9 @@ export async function readQuotaProfile(
     if (profile.provider === 'zcode') {
       return unavailableQuota('zcode', 'unsupported_provider');
     }
+    if (profile.provider === 'hermes') {
+      return unavailableQuota('hermes', 'unsupported_provider');
+    }
     if (profile.provider === 'grok') {
       return await readGrokQuota(
         {

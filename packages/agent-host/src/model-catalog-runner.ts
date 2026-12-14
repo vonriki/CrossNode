@@ -15,7 +15,7 @@ try {
         { ...profile, executable },
         profile.provider === 'antigravity'
           ? 22000
-          : profile.provider === 'minimax' || profile.provider === 'grok'
+          : profile.provider === 'minimax' || profile.provider === 'grok' || profile.provider === 'hermes'
             ? 25000
             : profile.provider === 'zcode'
               ? 20000

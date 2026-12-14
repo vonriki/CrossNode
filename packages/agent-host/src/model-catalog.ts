@@ -62,7 +62,7 @@ export interface ModelCatalog {
 }
 export const modelCatalogSchema = z
   .object({
-    provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']),
+    provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
     models: z
       .array(
         z
@@ -321,7 +321,7 @@ export function dshModels(input: unknown, selectedProvider?: string): ModelCatal
 /** Metadata-only subprocesses: never create a thread, send a prompt or boot a DSH profile. */
 export async function readLocalModelCatalog(
   profile: CatalogProfile,
-  timeoutMs = profile.provider === 'antigravity' ? 22000 : profile.provider === 'minimax' || profile.provider === 'grok' ? 25000 : profile.provider === 'zcode' ? 20000 : 15000,
+  timeoutMs = profile.provider === 'antigravity' ? 22000 : profile.provider === 'minimax' || profile.provider === 'grok' || profile.provider === 'hermes' ? 25000 : profile.provider === 'zcode' ? 20000 : 15000,
   signal?: AbortSignal,
   options: { configOnly?: boolean } = {},
 ): Promise<ModelCatalog> {
@@ -343,6 +343,10 @@ export async function readLocalModelCatalog(
   if (profile.provider === 'grok') {
     const { readGrokModelCatalog } = await import('./grok-model-catalog.ts');
     return readGrokModelCatalog(profile, signal);
+  }
+  if (profile.provider === 'hermes') {
+    const { readHermesModelCatalog } = await import('./hermes-model-catalog.ts');
+    return readHermesModelCatalog(profile, signal);
   }
   if (!profile.executable) return emptyModelCatalog(profile.provider, 'EXECUTABLE_REQUIRED');
   if (profile.native_config && profile.native_config.kind !== profile.provider)

@@ -5,7 +5,7 @@ import { dashboardQuotaSchema } from '../../contracts/src/dashboard.ts';
 export const quotaReaderResultSchema = z.object({
   update: z.object({
     version: z.literal(1),
-    provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']),
+    provider: z.enum(['codex', 'claude', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
     observed_at: z.string().datetime({ offset: true }),
     quota: dashboardQuotaSchema,
   }).strict(),

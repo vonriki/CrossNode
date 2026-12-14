@@ -33,7 +33,7 @@ await import(pathToFileURL(file).href);
 export async function readRemoteQuota(profile: CatalogProfile, nodes: Nodes, signal: AbortSignal, refresh = false): Promise<QuotaReaderResult> {
   if (profile.node_id === 'local') return unavailableQuota(profile.provider, 'unsupported_provider');
   const node = nodes.config(profile.node_id);
-  const executable = profile.executable ?? (profile.provider === 'codex' ? node.remote_codex : profile.provider === 'claude' ? node.remote_claude : profile.provider === 'dsh' ? node.remote_dsh : profile.provider === 'minimax' ? node.remote_minimax : profile.provider === 'zcode' ? node.remote_zcode : profile.provider === 'grok' ? node.remote_grok : undefined);
+  const executable = profile.executable ?? (profile.provider === 'codex' ? node.remote_codex : profile.provider === 'claude' ? node.remote_claude : profile.provider === 'dsh' ? node.remote_dsh : profile.provider === 'minimax' ? node.remote_minimax : profile.provider === 'zcode' ? node.remote_zcode : profile.provider === 'grok' ? node.remote_grok : profile.provider === 'hermes' ? node.remote_hermes : undefined);
   // DSH reads its selected provider's quota through this Node runner; only
   // Codex and Claude need their CLI for native account/status metadata.
   if (!executable && profile.provider !== 'dsh' && profile.provider !== 'minimax') return unavailableQuota(profile.provider, 'reader_unavailable');

@@ -37,6 +37,10 @@
   --grok: #0a0a0a;
   --grok-silver: #8b9099;
   --grok-tint: rgb(10 10 10 / 0.08);
+  /* Hermes: warm Hellenic gold & amber-bronze. */
+  --hermes: #d99b38;
+  --hermes-deep: #9b6516;
+  --hermes-tint: rgba(217, 155, 56, 0.14);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: normal;
 }
@@ -766,14 +770,24 @@
   --speed-ink: var(--grok);
   --speed-tint: var(--grok-tint);
 }
+.dashboard-speed-trail[data-mascot='hermes'] {
+  --speed-ink: var(--hermes);
+  --speed-tint: var(--hermes-tint);
+}
 :root[data-theme='dark'] :is(.session-dashboard, .dashboard-popover) {
   --grok: #eceef1;
   --grok-tint: rgb(236 238 241 / 0.1);
+  --hermes: #eab85c;
+  --hermes-deep: #c58724;
+  --hermes-tint: rgba(234, 184, 92, 0.16);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] :is(.session-dashboard, .dashboard-popover) {
     --grok: #eceef1;
     --grok-tint: rgb(236 238 241 / 0.1);
+    --hermes: #eab85c;
+    --hermes-deep: #c58724;
+    --hermes-tint: rgba(234, 184, 92, 0.16);
   }
 }
 /* The dragon's canvas reaches past its 32 x 20 box for raised wings, z's and speed lines. */
@@ -1318,6 +1332,46 @@
   }
 }
 
+/* Hermes speed emblem (idle / run / dash / sleep). */
+.dashboard-hermes-orb {
+  fill: var(--hermes, #d99b38);
+}
+.dashboard-hermes-staff {
+  stroke: var(--hermes-deep, #9b6516);
+  stroke-linecap: round;
+}
+.dashboard-hermes-wing {
+  fill: var(--hermes, #d99b38);
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.dashboard-hermes[data-mood='run'] .dashboard-hermes-wing {
+  animation: dashboard-hermes-flap calc(var(--clawd-stride, 0.36s) * 2.2) ease-in-out infinite;
+}
+.dashboard-hermes[data-mood='dash'] .dashboard-hermes-wing {
+  animation: dashboard-hermes-flap calc(var(--clawd-stride, 0.36s) * 1.4) ease-in-out infinite;
+}
+.dashboard-hermes[data-mood='dash'] .dashboard-clawd-streaks line {
+  stroke: var(--hermes, #d99b38);
+}
+.dashboard-hermes[data-mood='sleep'] :is(.dashboard-hermes-orb, .dashboard-hermes-wing, .dashboard-hermes-staff) {
+  opacity: 0.48;
+}
+.dashboard-hermes-dot {
+  fill: var(--hermes, #d99b38);
+  animation: dashboard-clawd-z 2.6s ease-in-out infinite;
+}
+@keyframes dashboard-hermes-flap {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.2px) scaleY(0.84);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dashboard-icon-button[aria-busy='true'] svg,
   .dashboard-usage[data-expanding='spring'],
@@ -1327,7 +1381,8 @@
   .dashboard-whale *,
   .dashboard-cat *,
   .dashboard-minimax *,
-  .dashboard-grok * {
+  .dashboard-grok *,
+  .dashboard-hermes * {
     animation: none !important;
   }
   .dashboard-cat .dashboard-cat-frame:is([data-first], [data-pose='upright']) {

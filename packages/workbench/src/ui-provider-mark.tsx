@@ -36,6 +36,9 @@ export const ZCODE_MARK = 'M4.5 3.5H19.5a1 1 0 0 1 1 1v2.2a1.2 1.2 0 0 1-.42.91L
 // 24 grid. Monochrome by design, so it inherits the ink like the OpenAI blossom.
 export const GROK_MARK = 'M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815';
 
+// Geometric winged-caduceus H-wing emblem for Nous Research Hermes Agent, drawn on a 24 grid.
+export const HERMES_MARK = 'M12 2.2L14.2 5L12 7.2L9.8 5L12 2.2ZM10.9 7.8H13.1V11H14.6V9.2C16.5 6.9 19.3 5.5 22.2 5.2L20.8 8.4L16.8 11.2V18.8H14.6V13.2H13.1V21.5H10.9V13.2H9.4V18.8H7.2V11.2L3.2 8.4L1.8 5.2C4.7 5.5 7.5 6.9 9.4 9.2V11H10.9V7.8ZM3.4 10.6L6.4 12.6V15.4L4.4 14.2L3.4 10.6ZM20.6 10.6L17.6 12.6V15.4L19.6 14.2L20.6 10.6Z';
+
 const marks: Record<string, { d: string; fill?: string; gradient?: readonly [string, string]; evenodd?: boolean; image?: string }> = {
   claude: { d: CLAUDE_MARK, fill: '#D97757' },
   codex: { d: OPENAI, fill: 'currentColor', evenodd: true },
@@ -44,6 +47,7 @@ const marks: Record<string, { d: string; fill?: string; gradient?: readonly [str
   minimax: { d: MINIMAX_MARK, gradient: ['#EB2C6B', '#FB5A45'] },
   zcode: { d: ZCODE_MARK, gradient: ['#3B82F6', '#6366F1'] },
   grok: { d: GROK_MARK, fill: 'currentColor', evenodd: true },
+  hermes: { d: HERMES_MARK, gradient: ['#E6B14A', '#B87718'] },
 };
 
 /** Every provider that has an official mark, for callers that must check before rendering. */

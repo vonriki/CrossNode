@@ -32,7 +32,7 @@ import { Select } from './ui-select.tsx';
 import { AntigravityAccess, isAgentAccessReason } from './ui-agent-access.tsx';
 import { modelCatalogLookupProfile } from './lib-model-catalog-profile.ts';
 
-type Provider = "claude" | "codex" | "dsh" | "antigravity" | "minimax" | "zcode" | "grok";
+type Provider = "claude" | "codex" | "dsh" | "antigravity" | "minimax" | "zcode" | "grok" | "hermes";
 export type Discovery = Data<"agent_profiles.discover">;
 export type Candidate = Discovery["candidates"][number];
 export type DraftProfile = Params<"agent_profiles.test.start">["profile"];
@@ -487,7 +487,9 @@ export function InheritedExecutable({
               ? node.remote_zcode
               : provider === 'grok'
                 ? node.remote_grok
-                : undefined;
+                : provider === 'hermes'
+                  ? node.remote_hermes
+                  : undefined;
   const user = node.execution_user ?? node.username;
   if (!path)
     return (

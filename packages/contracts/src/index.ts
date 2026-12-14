@@ -250,7 +250,7 @@ export const toolSchemas = {
   agent_native_approval: z
     .object({
       idempotency_key: z.string().min(1).max(200),
-      provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok']),
+      provider: z.enum(['claude', 'codex', 'dsh', 'antigravity', 'minimax', 'zcode', 'grok', 'hermes']),
       native_tool: z.string().min(1).max(300),
       execution_node: z.string().min(1).max(200),
       source: nativeAgentSourceSchema.optional(),

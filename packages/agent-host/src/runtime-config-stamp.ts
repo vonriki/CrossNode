@@ -8,9 +8,10 @@ import { minimaxDataDirectory } from './minimax-account.ts';
 import { zcodeDataDirectory } from './zcode-account.ts';
 import { zcodeV2Dir, resolveZcodeBuiltinConfigPath } from './zcode-credentials.ts';
 import { grokHomeDirectory } from './grok-account.ts';
+import { hermesHomeDirectory } from './hermes-account.ts';
 
 type RuntimeConfigurationInput = {
-  provider: 'codex' | 'claude' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok';
+  provider: 'codex' | 'claude' | 'dsh' | 'antigravity' | 'minimax' | 'zcode' | 'grok' | 'hermes';
   executable: string;
   executable_args?: string[];
   model?: string;
@@ -133,6 +134,16 @@ export async function runtimeConfigurationSnapshot(input: RuntimeConfigurationIn
       files.add(file);
       if (name === 'auth.json') omitCtime.add(file);
     }
+  } else if (input.provider === 'hermes') {
+    const directory = hermesHomeDirectory(
+      native?.kind === 'hermes' ? native : { kind: 'hermes' },
+      process.env,
+    );
+    for (const name of ['config.yaml', '.env']) {
+      const file = path.join(directory, name);
+      files.add(file);
+      if (name === '.env') omitCtime.add(file);
+    }
   } else if (input.provider === 'zcode') {
     const dataDir = native?.kind === 'zcode' ? native.data_dir : undefined;
     const v2 = zcodeV2Dir(process.env, dataDir);
@@ -189,6 +200,16 @@ export async function runtimeConfigurationSnapshot(input: RuntimeConfigurationIn
             : null,
       }
     : undefined;
+  const hermesScope = input.provider === 'hermes'
+    ? {
+        hermes_home: hermesHomeDirectory(
+          native?.kind === 'hermes' ? native : { kind: 'hermes' },
+          process.env,
+        ),
+        permission_mode: input.native_controls?.permission_mode ?? 'default',
+        unattended: Boolean(input.runtime?.swarm?.unattended),
+      }
+    : undefined;
   const stamp = (metadata: string[][], inferenceInvariant = false) => createHash('sha256')
     .update(
       JSON.stringify({
@@ -218,6 +239,7 @@ export async function runtimeConfigurationSnapshot(input: RuntimeConfigurationIn
         ...(zcodeEnv ? { zcode_env: zcodeEnv } : {}),
         ...(minimaxScope ? { minimax_scope: minimaxScope } : {}),
         ...(grokScope ? { grok_scope: grokScope } : {}),
+        ...(hermesScope ? { hermes_scope: hermesScope } : {}),
         ...(input.provider === 'antigravity' ? { antigravity_mcp_always_load: 3 } : {}),
       }),
     )
@@ -226,7 +248,7 @@ export async function runtimeConfigurationSnapshot(input: RuntimeConfigurationIn
   return {
     stamp: full,
     ...(claudeScope ? { claudeScope } : {}),
-    inferenceInvariantStamp: ['claude', 'codex', 'antigravity', 'dsh', 'minimax', 'zcode', 'grok'].includes(input.provider)
+    inferenceInvariantStamp: ['claude', 'codex', 'antigravity', 'dsh', 'minimax', 'zcode', 'grok', 'hermes'].includes(input.provider)
       ? stamp(metadata, true)
       : full,
     startupInvariantStamp: claudeCredentials
