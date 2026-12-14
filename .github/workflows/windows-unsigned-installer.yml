@@ -1,0 +1,45 @@
+name: Windows unsigned installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+      - name: Install locked build dependencies
+        run: npm ci --ignore-scripts
+      - name: Select Rust MSVC
+        run: rustup default stable-x86_64-pc-windows-msvc
+      - name: Type check, release validation, and Hermes tests
+        run: |
+          npm run check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run validate:release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test tests/hermes-profile-contracts.test.ts tests/hermes-runtime.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build isolated install runtime
+        run: npm run build:installed-runtime
+      - name: Validate bundled runtime
+        run: npm run validate:release -- --runtime dist/installed/runtime --smoke
+      - name: Create unsigned NSIS Windows installer (.exe)
+        run: npm run build:installer -- --unsigned --runtime dist/installed/runtime --out dist/release-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crossnode-windows-installer-unsigned
+          path: dist/release-assets/*
+          retention-days: 14
+          if-no-files-found: error
